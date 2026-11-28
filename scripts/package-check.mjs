@@ -16,15 +16,20 @@
 //   can reach, and prints their paths.
 // node package-check.mjs typecheck <package-dir> <setup-dir>
 //   Runs tsc on one TypeScript setup, failing only on errors in it or in the package's own types.
+// node package-check.mjs size <package-dir> <consumer-dir> "<entry> <export>[,<export>] <bytes>"
+//   Bundles the named exports of one entry point for the browser, minified, prints the gzipped
+//   size and fails when it is above the budget.
 
 import { spawnSync } from 'node:child_process'
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { gzipSync } from 'node:zlib'
 
 const defaultFloor = 18
 const majorRegex = /\d+/
 const ownerRegex = /node_modules\/((?:@[^/]+\/)?[^/]+)\//g
+const whitespaceRegex = /\s+/
 
 const readPackage = (packageDir) => {
   const path = join(packageDir, 'package.json')
@@ -352,6 +357,50 @@ const typecheck = (packageDir, setupDir) => {
   return status === 0 || (errors.length > 0 && !errors.some(isRelevant))
 }
 
+// Every export is logged, so the bundler keeps what each one pulls in and drops the rest.
+const checkSize = (consumerDir, budget) => {
+  const [entry, names, bytes] = budget.trim().split(whitespaceRegex)
+  const limit = Number(bytes)
+
+  if (!entry || !names || !Number.isInteger(limit)) {
+    console.error(`::error::Size budget "${budget}" is not "<entry> <export>[,<export>] <bytes>"`)
+    return false
+  }
+
+  const dir = join(consumerDir, 'vite', 'size')
+  const exports = names.split(',')
+
+  writeProject(dir, {
+    'package.json': { private: true, type: 'module' },
+    'index.mjs': `import { ${exports.join(', ')} } from '${entry}'\nconsole.log(${exports.join(', ')})\n`,
+    'vite.config.mjs': viteConfig('index.mjs', 'browser'),
+  })
+
+  const { status } = spawnSync('npx', ['vite', 'build', dir, '--logLevel', 'warn'], {
+    cwd: consumerDir,
+    stdio: 'inherit',
+  })
+
+  if (status !== 0) {
+    return false
+  }
+
+  const assetsDir = join(dir, 'dist', 'assets')
+  const files = readdirSync(assetsDir).filter((file) => file.endsWith('.js'))
+  const size = files.reduce((sum, file) => {
+    return sum + gzipSync(readFileSync(join(assetsDir, file))).length
+  }, 0)
+  const label = `{ ${exports.join(', ')} } from '${entry}'`
+
+  if (size > limit) {
+    console.log(`::error::${label} is ${size} bytes gzipped, above the budget of ${limit}`)
+    return false
+  }
+
+  console.log(`ok ${label}: ${size} bytes gzipped, budget ${limit}`)
+  return true
+}
+
 const getOptionalPeers = (packageDir) => {
   const { peerDependencies = {}, peerDependenciesMeta = {} } = readPackage(packageDir)
 
@@ -374,9 +423,11 @@ if (command === 'load') {
   writeSetups(packageDir, consumerDir, flag === '--browser')
 } else if (command === 'typecheck') {
   process.exit(typecheck(packageDir, consumerDir) ? 0 : 1)
+} else if (command === 'size') {
+  process.exit(checkSize(consumerDir, flag) ? 0 : 1)
 } else {
   console.error(
-    'Usage: package-check.mjs peers <package-dir> | load|entries|setups|typecheck <package-dir> <dir>',
+    'Usage: package-check.mjs peers <package-dir> | load|entries|setups|typecheck|size <package-dir> <dir>',
   )
   process.exit(1)
 }

@@ -137,7 +137,9 @@ jobs:
 
 A second job checks the same entry points the way TypeScript and bundler users reach them. It type-checks them from an ESM and a CommonJS project under each module resolution (`node10`, `node16`, `nodenext` and `bundler`) with `strict` and `skipLibCheck: false`, and fails only on errors in the package's own types. It also bundles them with Vite as a server build. With `browser: true`, it bundles them for the browser as well. Every setup only imports what the package claims: CommonJS files only use entry points with a `require` condition, and `node10` only checks the root entry, when the package has a top-level `types`.
 
-It takes `ref`, `bun-version` and `browser`:
+With `size-budget`, it also bundles one import for the browser, minified, prints its gzipped size and fails when it is above the budget. The value names the entry point, the exports and the budget in bytes, `unimatter/defaults defaultEmbedRenderHints 8000`, with several exports joined by commas.
+
+It takes `ref`, `bun-version`, `browser` and `size-budget`:
 
 ```yaml
 # .github/workflows/package.yml
