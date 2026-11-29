@@ -1,0 +1,19 @@
+language js
+
+// A plain object is told by its declaration: an object literal, or Object.create of anything but
+// null. A write under a literal key names its own key and passes.
+`$object[$key] = $value` as $write where {
+  $object <: JsIdentifierExpression(),
+  not $key <: or {
+    JsStringLiteralExpression(),
+    JsNumberLiteralExpression()
+  },
+  $program <: contains JsVariableDeclarator(id=$object, initializer=JsInitializerClause(expression=$initializer)),
+  $initializer <: or {
+    JsObjectExpression(),
+    TsAsExpression(expression=JsObjectExpression()),
+    TsSatisfiesExpression(expression=JsObjectExpression()),
+    `Object.create($prototype)` where { not $prototype <: `null` }
+  },
+  register_diagnostic(span=$write, message="Write the key with setKey from trousse, so a key named __proto__ stays an own key: setKey(map, name, value).")
+}
