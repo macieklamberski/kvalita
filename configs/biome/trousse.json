@@ -50,7 +50,8 @@
         "./node_modules/kvalita/configs/biome/plugins/useGetOrigin.grit",
         "./node_modules/kvalita/configs/biome/plugins/useOmit.grit",
         "./node_modules/kvalita/configs/biome/plugins/useTrimString.grit",
-        "./node_modules/kvalita/configs/biome/plugins/useTrimObjectOptions.grit"
+        "./node_modules/kvalita/configs/biome/plugins/useTrimObjectOptions.grit",
+        "./node_modules/kvalita/configs/biome/plugins/noPaddedPattern.grit"
       ]
     }
   ]
