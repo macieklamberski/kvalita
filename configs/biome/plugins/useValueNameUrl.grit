@@ -1,7 +1,17 @@
 language js
 
-// Joins useValueName once the projects are swept clean of a test input named url.
+// Joins useValueName once the projects are swept clean of a test input named url. A test that
+// already declares a value holds its input there, so a url beside it is a helper or a second
+// argument, not the input under test.
 `const $name = $_` where {
   $name <: `url`,
+  $name <: within or {
+    `it($title, $callback)`,
+    `test($title, $callback)`
+  },
+  not $callback <: contains or {
+    `const value = $_`,
+    `let value = $_`
+  },
   register_diagnostic(span=$name, message="Name the input under test `value`.")
 }
