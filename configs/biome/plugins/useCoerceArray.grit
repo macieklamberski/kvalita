@@ -10,6 +10,24 @@ or {
   } as $test where {
     register_diagnostic(span=$test, message="Coerce with coerceArray or coerceSingular from trousse: coerceArray(value).")
   },
+  // A callback over each item or over the value alone is the same call on coerceArray's result.
+  // map and filter are left out, since they return an array where the callback alone does not.
+  or {
+    `Array.isArray($value) ? $value.$method($fn) : $fn($value)`,
+    `!Array.isArray($value) ? $fn($value) : $value.$method($fn)`
+  } as $test where {
+    $method <: or {
+      `every`,
+      `some`,
+      `forEach`,
+      `flatMap`
+    },
+    $message = join(list=[
+      "Call the method on coerceArray from trousse, which wraps a single value: coerceArray(value).",
+      $method, "(fn)."
+    ], separator=""),
+    register_diagnostic(span=$test, message=$message)
+  },
   // A falsy fallback with || is not the same, since coerceArray wraps '', 0 and false.
   `coerceArray($_ ?? $empty)` as $test where {
     $empty <: JsArrayExpression(elements=[]),

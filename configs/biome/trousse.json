@@ -6,6 +6,7 @@
     "./node_modules/kvalita/configs/biome/plugins/useMaybePromiseType.grit",
     "./node_modules/kvalita/configs/biome/plugins/useNullishType.grit",
     "./node_modules/kvalita/configs/biome/plugins/useSleep.grit",
+    "./node_modules/kvalita/configs/biome/plugins/useParseUrl.grit",
     "./node_modules/kvalita/configs/biome/plugins/noDeprecatedTrousseName.grit"
   ],
   "overrides": [
@@ -17,7 +18,6 @@
         "./node_modules/kvalita/configs/biome/plugins/noRawHostCompare.grit",
         "./node_modules/kvalita/configs/biome/plugins/useDecodePercent.grit",
         "./node_modules/kvalita/configs/biome/plugins/useTrousseUrlArgs.grit",
-        "./node_modules/kvalita/configs/biome/plugins/useParseUrl.grit",
         "./node_modules/kvalita/configs/biome/plugins/noBareNewUrl.grit",
         "./node_modules/kvalita/configs/biome/plugins/useSubdomainOf.grit",
         "./node_modules/kvalita/configs/biome/plugins/useStripWww.grit",
