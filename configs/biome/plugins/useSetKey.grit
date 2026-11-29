@@ -4,7 +4,10 @@ language js
 // null. A write under a literal key names its own key and passes.
 `$object[$key] = $value` as $write where {
   $object <: JsIdentifierExpression(),
-  not $key <: or { JsStringLiteralExpression(), JsNumberLiteralExpression() },
+  not $key <: or {
+    JsStringLiteralExpression(),
+    JsNumberLiteralExpression()
+  },
   $program <: contains JsVariableDeclarator(id=$object, initializer=JsInitializerClause(expression=$initializer)),
   $initializer <: or {
     JsObjectExpression(),
