@@ -72,3 +72,60 @@ jobs:
             --to ${{ github.event.pull_request.head.sha }} \
             --config ./commitlint.json \
             --verbose
+
+      # The squash commit subject is the title plus the " (#N)" GitHub appends, so the check lints
+      # that subject and the suffix counts toward header-max-length. The title arrives through env
+      # because it is text anyone opening a pull request writes.
+      - name: Validate PR title
+        if: github.event_name == 'pull_request' && github.actor != 'dependabot[bot]' && hashFiles('commitlint.json') != ''
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+          NUMBER: ${{ github.event.pull_request.number }}
+        run: printf '%s (#%s)\n' "$TITLE" "$NUMBER" | bunx commitlint --config ./commitlint.json --verbose
+
+      # The squash commit body is blank, so only the title decides the release: a breaking commit
+      # under a title without a ! releases no major.
+      - name: Compare PR title and commit release types
+        if: github.event_name == 'pull_request' && github.actor != 'dependabot[bot]'
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          names=(none patch minor major)
+
+          rank() {
+            local header=${1%%$'\n'*}
+
+            if [[ $header =~ ^[[:alnum:]]+(\(.*\))?!: ]] || grep -qE '^BREAKING[ -]CHANGE:' <<<"$1"; then
+              echo 3
+            elif [[ $header =~ ^feat(\(.*\))?: ]]; then
+              echo 2
+            elif [[ $header =~ ^(fix|perf)(\(.*\))?: ]]; then
+              echo 1
+            else
+              echo 0
+            fi
+          }
+
+          title_rank=$(rank "$TITLE")
+          commit_rank=0
+
+          while IFS= read -r -d '' message; do
+            message_rank=$(rank "$message")
+
+            if ((message_rank > commit_rank)); then
+              commit_rank=$message_rank
+            fi
+          done < <(git log -z --no-merges --format=%B "$BASE..$HEAD")
+
+          echo "Title releases: ${names[title_rank]}. Strongest commit releases: ${names[commit_rank]}."
+
+          if ((commit_rank == 3 && title_rank < 3)); then
+            echo "::error::A commit is breaking but the title has no !, so the squash commit releases no major."
+            exit 1
+          fi
+
+          if ((title_rank != commit_rank)); then
+            echo "::warning::The title releases ${names[title_rank]} but the strongest commit releases ${names[commit_rank]}."
+          fi
