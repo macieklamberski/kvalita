@@ -26,16 +26,16 @@ describe('commitlint config', () => {
     expect(await isValid(value)).toBe(false)
   })
 
-  it('should reject a ! after the type', async () => {
+  it('should accept a ! after the type', async () => {
     const value = 'feat!: Drop the legacy export'
 
-    expect(await isValid(value)).toBe(false)
+    expect(await isValid(value)).toBe(true)
   })
 
-  it('should reject a ! after the scope', async () => {
+  it('should accept a ! after the scope', async () => {
     const value = 'fix(api)!: Drop the legacy export'
 
-    expect(await isValid(value)).toBe(false)
+    expect(await isValid(value)).toBe(true)
   })
 
   it('should reject a BREAKING CHANGE footer', async () => {

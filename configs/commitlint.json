@@ -4,7 +4,6 @@
   "rules": {
     "subject-case": [2, "always", "sentence-case"],
     "body-empty": [2, "always"],
-    "footer-empty": [2, "always"],
-    "breaking-change-exclamation-mark": [2, "always"]
+    "footer-empty": [2, "always"]
   }
 }

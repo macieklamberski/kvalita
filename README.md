@@ -58,7 +58,7 @@ Create a `commitlint.json` file in your project root:
 }
 ```
 
-The config allows a single-line message only, with no body or footer, and rejects a `!` before the colon. A `!` or a `BREAKING CHANGE:` footer would release a major, so no commit can.
+The config allows a single-line message only, with no body or footer. A `!` before the colon marks a breaking change and releases a major. A `BREAKING CHANGE:` footer is a footer, so it is rejected, and the `!` is the only way to mark a break.
 
 On a pull request, `shared-lint` also lints the title with the suffix ` (#N)` appended, since that is the subject of the squash commit. It prints the release the title implies beside the strongest one among the commits, warns when they differ, and fails when a commit is breaking and the title is not.
 
