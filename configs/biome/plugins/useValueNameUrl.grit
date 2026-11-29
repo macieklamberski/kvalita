@@ -1,0 +1,7 @@
+language js
+
+// Joins useValueName once the projects are swept clean of a test input named url.
+`const $name = $_` where {
+  $name <: `url`,
+  register_diagnostic(span=$name, message="Name the input under test `value`.")
+}
