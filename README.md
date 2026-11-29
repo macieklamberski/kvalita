@@ -60,6 +60,8 @@ Create a `commitlint.json` file in your project root:
 
 The config allows a single-line message only, with no body or footer, and rejects a `!` before the colon. A `!` or a `BREAKING CHANGE:` footer would release a major, so no commit can.
 
+On a pull request, `shared-lint` also lints the title with the suffix ` (#N)` appended, since that is the subject of the squash commit. It prints the release the title implies beside the strongest one among the commits, warns when they differ, and fails when a commit is breaking and the title is not.
+
 ### [Semantic Release](https://github.com/semantic-release/semantic-release) Configuration
 
 Use the `--extends` flag in your CI workflow:
@@ -71,7 +73,7 @@ Use the `--extends` flag in your CI workflow:
 
 This configuration includes:
 - Branches: `main`, `rc` (prerelease), `beta` (prerelease), `alpha` (prerelease), and maintenance branches named `N.x` or `N.N.x`, which publish to the `release-N.x` dist-tag
-- `conventionalcommits` preset
+- `conventionalcommits` preset, with a release-note entry linking its pull request in place of the commit when the subject ends in ` (#N)`
 - [npm provenance](https://docs.npmjs.com/generating-provenance-statements) (requires `id-token: write` permission)
 
 ### [Lefthook](https://github.com/evilmartians/lefthook) Configuration
