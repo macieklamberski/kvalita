@@ -18,6 +18,11 @@ on:
         required: false
         type: boolean
         default: false
+      size-budget:
+        description: An import and its gzipped byte budget, as "<entry> <export>[,<export>] <bytes>". Bundles it for the browser, minified, and fails above the budget.
+        required: false
+        type: string
+        default: ''
 
 jobs:
   package:
@@ -73,7 +78,7 @@ jobs:
         run: node "$GITHUB_WORKSPACE/.kvalita/scripts/package-check.mjs" load "$GITHUB_WORKSPACE" .
 
   # Type-checks every entry point under each TypeScript module resolution, from ESM and CommonJS
-  # consumers, and bundles every entry point with Vite.
+  # consumers, bundles every entry point with Vite, and checks the size budget when one is set.
   types-and-bundlers:
     name: types and bundlers
     runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
@@ -144,3 +149,10 @@ jobs:
             fi
           done
           exit $status
+
+      - name: Check the bundle size budget
+        if: inputs.size-budget
+        working-directory: ${{ runner.temp }}/consumer
+        env:
+          SIZE_BUDGET: ${{ inputs.size-budget }}
+        run: node "$GITHUB_WORKSPACE/.kvalita/scripts/package-check.mjs" size "$GITHUB_WORKSPACE" . "$SIZE_BUDGET"
