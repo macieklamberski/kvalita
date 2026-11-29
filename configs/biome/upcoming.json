@@ -1,7 +1,7 @@
 {
   "$schema": "https://biomejs.dev/schemas/latest/schema.json",
   "root": false,
-  "plugins": [],
+  "plugins": ["./node_modules/kvalita/configs/biome/plugins/useRegexExec.grit"],
   "overrides": [
     {
       "includes": ["**/*.test.ts", "**/*.test.tsx"],

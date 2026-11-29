@@ -1,0 +1,16 @@
+language js
+
+// Biome's useRegexpExec misses a receiver typed by a built-in, such as URL#pathname, and optional
+// chaining. Drop this plugin once that issue is fixed.
+// See: https://github.com/biomejs/biome/issues/13518.
+JsCallExpression(callee=JsStaticMemberExpression(member=`match`), arguments=$arguments) as $call where {
+  $arguments <: `($regex)`,
+  or {
+    $regex <: JsRegexLiteralExpression() where { not $regex <: r"/.*/[a-z]*g[a-z]*" },
+    $regex <: r"(?s).*Regex$" where {
+      $regex <: JsIdentifierExpression(),
+      not $program <: contains `const $regex = $literal` where { $literal <: r"/.*/[a-z]*g[a-z]*" }
+    }
+  },
+  register_diagnostic(span=$call, message="Call exec on the regex in place of match on the string: pathRegex.exec(url.pathname).")
+}
