@@ -4,31 +4,33 @@ language js
 // useSubdomainOf. A regex, isAnyOf or a fixed Set tested on the hostname is isHostOf too, which
 // differs only in matching a trailing-dot host. A bare host binding is left alone, since it may
 // test the host's shape rather than name it, and `.host` keeps the port, which isHostOf drops.
+pattern host_access() {
+  or {
+    `$_.hostname`,
+    `$_.host`,
+    `$_?.hostname`,
+    `$_?.host`
+  }
+}
+
 or {
   or {
     `$left === $right`,
-    `$left !== $right`,
-    `$_.includes($right)`,
-    `$_?.includes($right)`
+    `$left !== $right`
   } as $compare where {
-    or {
-      $left <: or {
-        `$_.hostname`,
-        `$_.host`,
-        `$_?.hostname`,
-        `$_?.host`
-      },
-      $right <: or {
-        `$_.hostname`,
-        `$_.host`,
-        `$_?.hostname`,
-        `$_?.host`
-      }
-    },
+    or { $left <: host_access(), $right <: host_access() },
     not $compare <: within or {
       `$_ === $_ || $_.endsWith($_)`,
       `$_ !== $_ && !$_.endsWith($_)`
     },
+    not $compare <: contains `location`,
+    register_diagnostic(span=$compare, message="Compare the host with isHostOf from trousse, which folds case and ignores a trailing dot: isHostOf(url, 'example.com').")
+  },
+  or {
+    `$_.includes($right)`,
+    `$_?.includes($right)`
+  } as $compare where {
+    $right <: host_access(),
     not $compare <: contains `location`,
     register_diagnostic(span=$compare, message="Compare the host with isHostOf from trousse, which folds case and ignores a trailing dot: isHostOf(url, 'example.com').")
   },
