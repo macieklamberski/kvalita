@@ -10,6 +10,7 @@ or {
   `RegExp.escape($value)`
 } as $call where {
   or {
+    $call <: `RegExp.escape($_)`,
     and {
       $replacement <: r"['\"`]\\\\\$&['\"`]",
       or {
@@ -23,8 +24,7 @@ or {
       $source <: r"(?s).*\*.*",
       $source <: r"(?s).*\+.*",
       $source <: r"(?s).*\?.*"
-    },
-    $call <: `RegExp.escape($_)`
+    }
   },
   register_diagnostic(span=$call, message="Escape the literal with escapeRegex from trousse: new RegExp(escapeRegex(value)).")
 }

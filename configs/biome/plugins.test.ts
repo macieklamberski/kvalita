@@ -64,7 +64,7 @@ const readFixturePath = (plugin: string): string => {
   return existsSync(join(root, tsxPath)) ? tsxPath : `configs/biome/fixtures/${plugin}.ts`
 }
 
-const lintFixture = (plugin: string): Array<number> => {
+const runPlugin = (plugin: string, flags: Array<string>): string => {
   const prefix = join(tmpdir(), 'kvalita-plugin-')
   const configDir = mkdtempSync(prefix)
   const config = {
@@ -80,17 +80,21 @@ const lintFixture = (plugin: string): Array<number> => {
     'lint',
     `--config-path=${configDir}`,
     '--only=plugin',
-    '--reporter=json',
     '--max-diagnostics=none',
+    ...flags,
     readFixturePath(plugin),
   ]
   const result = Bun.spawnSync(command, { cwd: root, stdout: 'pipe', stderr: 'pipe' })
-  const json = `${result.stdout}`.split('\n').find((line) => line.startsWith('{'))
+
+  return `${result.stdout}${result.stderr}`
+}
+
+const lintFixture = (plugin: string): Array<number> => {
+  const printed = runPlugin(plugin, ['--reporter=json'])
+  const json = printed.split('\n').find((line) => line.startsWith('{'))
 
   if (!json) {
-    throw new Error(
-      `Biome reported no diagnostics for ${plugin}:\n${result.stdout}${result.stderr}`,
-    )
+    throw new Error(`Biome reported no diagnostics for ${plugin}:\n${printed}`)
   }
 
   const { diagnostics } = JSON.parse(json) as { diagnostics: Array<Diagnostic> }
@@ -138,5 +142,11 @@ describe.each(plugins)('%s', (plugin) => {
 
     expect(flagged.length).toBeGreaterThan(0)
     expect(lintFixture(plugin)).toEqual(flagged)
+  })
+
+  // A pattern that reads a variable its matched arm never bound logs a line per node it visits,
+  // which Biome prints only with --verbose and counts as an info in every project.
+  it('should log nothing on its fixture', () => {
+    expect(runPlugin(plugin, ['--verbose'])).not.toContain(' logged: ')
   })
 })
