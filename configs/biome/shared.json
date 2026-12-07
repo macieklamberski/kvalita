@@ -63,6 +63,7 @@
         "./node_modules/kvalita/configs/biome/plugins/useExpectInTest.grit",
         "./node_modules/kvalita/configs/biome/plugins/useToBeForPrimitives.grit",
         "./node_modules/kvalita/configs/biome/plugins/useToEqualForObjects.grit",
+        "./node_modules/kvalita/configs/biome/plugins/useToHaveLengthForEmpty.grit",
         "./node_modules/kvalita/configs/biome/plugins/useValueBeforeExpected.grit",
         "./node_modules/kvalita/configs/biome/plugins/useValueName.grit",
         "./node_modules/kvalita/configs/biome/plugins/noShouldDescribe.grit",
