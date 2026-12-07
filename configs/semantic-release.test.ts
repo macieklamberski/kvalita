@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'bun:test'
 import { generateNotes } from '@semantic-release/release-notes-generator'
-import config from './semantic-release.json' with { type: 'json' }
+import config from './semantic-release.mjs'
 
 const [, pluginConfig] = config.plugins.find((plugin) => {
   return plugin[0] === '@semantic-release/release-notes-generator'
