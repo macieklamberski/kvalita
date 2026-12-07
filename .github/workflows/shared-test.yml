@@ -18,6 +18,11 @@ on:
         required: false
         type: boolean
         default: true
+      timeout:
+        description: Milliseconds a single test may run before bun fails it. A hosted runner takes several times as long as a laptop, so the default triples bun's own 5 seconds.
+        required: false
+        type: number
+        default: 15000
 
 jobs:
   test:
@@ -43,7 +48,7 @@ jobs:
         run: bun install --frozen-lockfile --ignore-scripts
 
       - name: Run tests with coverage
-        run: bun test ${{ inputs.parallel && '--parallel' || '' }} --coverage --coverage-reporter=lcov
+        run: bun test ${{ inputs.parallel && '--parallel' || '' }} --timeout ${{ inputs.timeout }} --coverage --coverage-reporter=lcov
 
       - name: Upload coverage to Codecov
         if: github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref == 'refs/heads/main')
