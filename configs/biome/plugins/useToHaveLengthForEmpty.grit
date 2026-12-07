@@ -1,0 +1,5 @@
+language js
+
+`expect($value).toEqual([])` as $assertion where {
+  register_diagnostic(span=$assertion, message="Assert an empty array with `toHaveLength(0)`, since `toEqual([])` also passes `[undefined]`.")
+}

@@ -5,7 +5,10 @@
   "overrides": [
     {
       "includes": ["**/*.test.ts", "**/*.test.tsx"],
-      "plugins": ["./node_modules/kvalita/configs/biome/plugins/useValueNameUrl.grit"]
+      "plugins": [
+        "./node_modules/kvalita/configs/biome/plugins/useToHaveLengthForEmpty.grit",
+        "./node_modules/kvalita/configs/biome/plugins/useValueNameUrl.grit"
+      ]
     },
     {
       "includes": ["**", "!**/*.test.ts", "!**/*.test.tsx"],
