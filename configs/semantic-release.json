@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json.schemastore.org/semantic-release.json",
+  "branches": [
+    "+([0-9])?(.{+([0-9]),x}).x",
+    "main",
+    { "name": "rc", "channel": "rc", "prerelease": "rc" },
+    { "name": "beta", "channel": "beta", "prerelease": "beta" },
+    { "name": "alpha", "channel": "alpha", "prerelease": "alpha" }
+  ],
+  "plugins": [
+    [
+      "@semantic-release/commit-analyzer",
+      {
+        "preset": "conventionalcommits",
+        "releaseRules": [
+          { "breaking": true, "release": "major" },
+          { "type": "perf", "release": "patch" }
+        ]
+      }
+    ],
+    [
+      "@semantic-release/release-notes-generator",
+      {
+        "preset": "conventionalcommits",
+        "issue": "pull",
+        "parserOpts": {
+          "headerPattern": "^(\\w*)(?:\\((.*)\\))?!?: (.*? \\(#\\d+\\)()|.*)$",
+          "breakingHeaderPattern": "^(\\w*)(?:\\((.*)\\))?!: (.*? \\(#\\d+\\)()|.*)$",
+          "headerCorrespondence": ["type", "scope", "subject", "hash"]
+        }
+      }
+    ],
+    ["@semantic-release/npm", { "provenance": true }],
+    "@semantic-release/github"
+  ]
+}

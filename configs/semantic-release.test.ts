@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'bun:test'
 import { generateNotes } from '@semantic-release/release-notes-generator'
-import config from './semantic-release.mjs'
+import config from './semantic-release.json' with { type: 'json' }
 
 const [, pluginConfig] = config.plugins.find((plugin) => {
   return plugin[0] === '@semantic-release/release-notes-generator'
@@ -34,18 +34,16 @@ describe('release notes', () => {
     expect(await generateEntry(value)).toBe(expected)
   })
 
-  it('should link the hash of a direct commit', async () => {
+  it('should drop the hash of a direct commit', async () => {
     const value = 'fix: Read the token once'
-    const expected =
-      '* Read the token once ([0308ff6](https://github.com/example/repo/commit/0308ff69622fa8053574f823cf6276b13b184aa5))'
+    const expected = '* Read the token once'
 
     expect(await generateEntry(value)).toBe(expected)
   })
 
-  it('should keep the hash when a pull request number does not end the subject', async () => {
+  it('should link a pull request number that does not end the subject', async () => {
     const value = 'fix: Restore the check from #98'
-    const expected =
-      '* Restore the check from [#98](https://github.com/example/repo/issues/98) ([0308ff6](https://github.com/example/repo/commit/0308ff69622fa8053574f823cf6276b13b184aa5))'
+    const expected = '* Restore the check from [#98](https://github.com/example/repo/pull/98)'
 
     expect(await generateEntry(value)).toBe(expected)
   })

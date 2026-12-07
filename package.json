@@ -28,7 +28,7 @@
     "./biome-drizzle": "./configs/biome/drizzle.json",
     "./biome-locales": "./configs/biome/locales.json",
     "./commitlint": "./configs/commitlint.json",
-    "./semantic-release": "./configs/semantic-release.mjs",
+    "./semantic-release": "./configs/semantic-release.json",
     "./semantic-release-dry-run": "./configs/semantic-release-dry-run.json"
   },
   "scripts": {
