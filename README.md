@@ -71,8 +71,6 @@ Use the `--extends` flag in your CI workflow:
   run: bunx semantic-release --extends kvalita/semantic-release
 ```
 
-The release job needs Node.js 26.13 or newer. The shared release workflow sets it up.
-
 This configuration includes:
 - Branches: `main`, `rc` (prerelease), `beta` (prerelease), `alpha` (prerelease), and maintenance branches named `N.x` or `N.N.x`, which publish to the `release-N.x` dist-tag
 - `conventionalcommits` preset, with a release-note entry linking its pull request in place of the commit when the subject ends in ` (#N)`
