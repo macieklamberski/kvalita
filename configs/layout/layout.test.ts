@@ -12,7 +12,7 @@ describe('findLayoutProblems', () => {
       bunfig: '',
     }
 
-    expect(findLayoutProblems(value)).toEqual([])
+    expect(findLayoutProblems(value)).toHaveLength(0)
   })
 
   it('should pass a nested package that is a hoisted workspace', () => {
@@ -23,7 +23,7 @@ describe('findLayoutProblems', () => {
       bunfig: hoisted,
     }
 
-    expect(findLayoutProblems(value)).toEqual([])
+    expect(findLayoutProblems(value)).toHaveLength(0)
   })
 
   it('should pass a nested package left out of the tsconfig', () => {
@@ -34,7 +34,7 @@ describe('findLayoutProblems', () => {
       bunfig: '',
     }
 
-    expect(findLayoutProblems(value)).toEqual([])
+    expect(findLayoutProblems(value)).toHaveLength(0)
   })
 
   it('should pass a nested package when there is no tsconfig', () => {
@@ -45,7 +45,7 @@ describe('findLayoutProblems', () => {
       bunfig: '',
     }
 
-    expect(findLayoutProblems(value)).toEqual([])
+    expect(findLayoutProblems(value)).toHaveLength(0)
   })
 
   it('should flag a nested package the tsconfig includes by folder', () => {
@@ -84,7 +84,7 @@ describe('findLayoutProblems', () => {
       bunfig: hoisted,
     }
 
-    expect(findLayoutProblems(value)).toEqual([])
+    expect(findLayoutProblems(value)).toHaveLength(0)
   })
 
   it('should flag workspaces without the hoisted linker', () => {
