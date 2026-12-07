@@ -12,5 +12,5 @@ jobs:
       id-token: write
     uses: ./.github/workflows/shared-release.yml
     with:
-      config: ./configs/semantic-release.json
+      config: ./configs/semantic-release.mjs
     secrets: inherit
