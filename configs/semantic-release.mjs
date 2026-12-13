@@ -1,3 +1,5 @@
+import { fileURLToPath } from 'node:url'
+
 // A module, not JSON: the release notes writer takes its partials as render functions. Blanking the
 // hash through the parser instead would hide the hash link too, but revert filtering matches commits
 // by hash, so a commit and its revert would both stay in the notes.
@@ -54,6 +56,7 @@ export default {
         writerOpts: { commitPartial },
       },
     ],
+    fileURLToPath(new URL('./deprecations/deprecations.mjs', import.meta.url)),
     ['@semantic-release/npm', { provenance: true }],
     '@semantic-release/github',
   ],
