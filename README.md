@@ -75,6 +75,7 @@ This configuration includes:
 - Branches: `main`, `rc` (prerelease), `beta` (prerelease), `alpha` (prerelease), and maintenance branches named `N.x` or `N.N.x`, which publish to the `release-N.x` dist-tag
 - `conventionalcommits` preset, with a release-note entry linking its pull request in place of the commit when the subject ends in ` (#N)`
 - [npm provenance](https://docs.npmjs.com/generating-provenance-statements) (requires `id-token: write` permission)
+- A major release fails while a source file under `src/` still has a note reading `Removed in N.0.0.` for that major. `shared-lint` fails the same note once a `vN` tag exists.
 
 ### [Lefthook](https://github.com/evilmartians/lefthook) Configuration
 

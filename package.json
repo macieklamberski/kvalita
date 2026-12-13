@@ -17,6 +17,7 @@
     "!configs/biome/plugins.test.ts",
     "!configs/commitlint.test.ts",
     "!configs/dependabot/dependabot.test.ts",
+    "!configs/deprecations/deprecations.test.ts",
     "!configs/layout/layout.test.ts",
     "!configs/semantic-release.test.ts"
   ],
