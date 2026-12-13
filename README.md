@@ -76,6 +76,7 @@ This configuration includes:
 - `conventionalcommits` preset, with a release-note entry linking its pull request in place of the commit when the subject ends in ` (#N)`
 - [npm provenance](https://docs.npmjs.com/generating-provenance-statements) (requires `id-token: write` permission)
 - A major release fails while a source file under `src/` still has a note reading `Removed in N.0.0.` for that major. `shared-lint` fails the same note once a `vN` tag exists.
+- A major release fails while `engines.node` allows a Node.js major older than the oldest one still supported, 22 until April 2027. A package that keeps an older floor names it in `package.json`, as `"kvalita": { "nodeFloor": 14 }`.
 
 ### [Lefthook](https://github.com/evilmartians/lefthook) Configuration
 

@@ -19,6 +19,7 @@
     "!configs/dependabot/dependabot.test.ts",
     "!configs/deprecations/deprecations.test.ts",
     "!configs/layout/layout.test.ts",
+    "!configs/node-floor/node-floor.test.ts",
     "!configs/semantic-release.test.ts"
   ],
   "exports": {
