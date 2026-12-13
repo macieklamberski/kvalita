@@ -43,7 +43,7 @@ const getFloor = (range) => {
     return defaultFloor
   }
 
-  const majors = range.split('||').map((alternative) => Number(alternative.match(majorRegex)?.[0]))
+  const majors = range.split('||').map((alternative) => Number(majorRegex.exec(alternative)?.[0]))
 
   return Math.min(...majors.filter((major) => !Number.isNaN(major)))
 }
@@ -56,7 +56,7 @@ const getReleases = async (packageDir) => {
   const releases = await response.json()
   // The index lists a pre-release such as `v27.0.0-alpha.0.0.0` before its first stable release.
   const stable = releases.filter((release) => !release.version.includes('-'))
-  const latest = Math.max(...stable.map((release) => Number(release.version.match(majorRegex)[0])))
+  const latest = Math.max(...stable.map((release) => Number(majorRegex.exec(release.version)[0])))
   const majors = []
 
   // Odd majors never become LTS, so only the latest one is worth testing.
