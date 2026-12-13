@@ -1,0 +1,5 @@
+language js
+
+// Removed in 1.50.0, when useValueName took over its check. The empty pattern keeps a project
+// whose biome.json still names this file loading. Delete the entry from that biome.json.
+`$_` where { false }

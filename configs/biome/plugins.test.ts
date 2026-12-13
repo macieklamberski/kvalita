@@ -24,9 +24,13 @@ type Diagnostic = {
   }
 }
 
+// A plugin kept as an empty file, so a project whose biome.json still names it keeps loading.
+const removed = ['useValueNameUrl']
+
 const plugins = readdirSync(pluginsDir)
   .filter((name) => gritRegex.test(name))
   .map((name) => name.replace(gritRegex, ''))
+  .filter((name) => !removed.includes(name))
 // Every plugin ships in exactly one config: the shared one with its overrides, an opt-in one for
 // a kind of project, or upcoming, which holds rules until the projects are swept clean of them.
 const configs = [
