@@ -25,8 +25,8 @@ import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { gzipSync } from 'node:zlib'
+import { getFloor } from '../configs/node-floor/node-floor.mjs'
 
-const defaultFloor = 18
 const majorRegex = /\d+/
 const ownerRegex = /node_modules\/((?:@[^/]+\/)?[^/]+)\//g
 const whitespaceRegex = /\s+/
@@ -35,17 +35,6 @@ const readPackage = (packageDir) => {
   const path = join(packageDir, 'package.json')
 
   return JSON.parse(readFileSync(path, 'utf8'))
-}
-
-// The lowest major any alternative of the range allows, so `^18 || >=20` starts at 18.
-const getFloor = (range) => {
-  if (!range) {
-    return defaultFloor
-  }
-
-  const majors = range.split('||').map((alternative) => Number(majorRegex.exec(alternative)?.[0]))
-
-  return Math.min(...majors.filter((major) => !Number.isNaN(major)))
 }
 
 // The newest stable release of each major to test, oldest major first. The index lists releases

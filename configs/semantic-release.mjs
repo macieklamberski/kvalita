@@ -57,6 +57,7 @@ export default {
       },
     ],
     fileURLToPath(new URL('./deprecations/deprecations.mjs', import.meta.url)),
+    fileURLToPath(new URL('./node-floor/node-floor.mjs', import.meta.url)),
     ['@semantic-release/npm', { provenance: true }],
     '@semantic-release/github',
   ],
