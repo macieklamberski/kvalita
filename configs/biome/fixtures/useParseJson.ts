@@ -57,6 +57,44 @@ const readLogged = () => {
 const readLater = () => {
   try {
     const value = raw.trim()
+    return JSON.parse(value) // flag
+  } catch {}
+}
+const readUnescaped = () => {
+  try {
+    const value = raw.replace(/&quot;/g, (entity) => {
+      return entity === '&quot;' ? '"' : entity
+    })
+    const parsed: unknown = JSON.parse(value) // flag
+    return typeof parsed === 'object'
+  } catch {
+    return false
+  }
+}
+const readTrimmedTwice = () => {
+  try {
+    const trimmed = raw.trim()
+    const value = trimmed.toLowerCase()
+    return JSON.parse(value) // flag
+  } catch {}
+}
+const readAfterUrl = () => {
+  try {
+    const value = new URL(raw).search.slice(1)
+    return JSON.parse(value)
+  } catch {}
+}
+const readAfterCall = () => {
+  try {
+    const value = decodeURIComponent(raw)
+    return JSON.parse(value)
+  } catch {}
+}
+const readAfterThreePreps = () => {
+  try {
+    const trimmed = raw.trim()
+    const lowered = trimmed.toLowerCase()
+    const value = lowered.slice(1)
     return JSON.parse(value)
   } catch {}
 }
