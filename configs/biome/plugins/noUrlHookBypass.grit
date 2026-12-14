@@ -1,0 +1,33 @@
+language js
+
+// A url from input reaches a parse, a compare or the output only through the composed url hooks,
+// which run the caller's repairUrlFn and resolveUrlFn and drop anything but an http(s) url. A
+// direct call skips the caller's hooks, and a second repair decodes the url again.
+or {
+  JsCallExpression(callee=$callee) as $call where {
+    $callee <: JsIdentifierExpression(),
+    $callee <: or {
+      `repairUrl`,
+      `resolveUrl`,
+      `parseUrl`,
+      `isHttpUrl`
+    },
+    register_diagnostic(span=$call, message="Read the url through the package's composed url hooks, which run the caller's repairUrlFn and resolveUrlFn once: hooks.repairAndResolveUrl(url, baseUrl). Parse a resolved url with parseResolvedUrl(url). Only the composition module calls repairUrl, resolveUrl, parseUrl or isHttpUrl directly, with a biome-ignore-all and its reason.")
+  },
+  // A type argument on the composed repair sets the url type by hand, so a url a hook already
+  // answered with passes as one to repair, and tsc no longer reports the second repair.
+  JsCallExpression(callee=$callee, type_arguments=$arguments) as $call where {
+    $arguments <: TsTypeArguments(),
+    $callee <: or {
+      `repairUrl`,
+      `repairAndResolveUrl`,
+      JsStaticMemberExpression(member=$member) where {
+        $member <: or {
+          `repairUrl`,
+          `repairAndResolveUrl`
+        }
+      }
+    },
+    register_diagnostic(span=$call, message="Call the composed repair without a type argument, so tsc rejects a url a hook already answered with: hooks.repairUrl(url).")
+  }
+}
