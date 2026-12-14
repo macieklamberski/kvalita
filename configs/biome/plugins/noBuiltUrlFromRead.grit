@@ -1,0 +1,65 @@
+language js
+
+// A built url comes from literals and values the package checked. A url read from markup or a
+// query is input, which reaches a parse or the output only through the composed url hooks.
+`toBuiltUrl($url)` as $call where {
+  or {
+    and {
+      $url <: contains or {
+        JsCallExpression(callee=JsStaticMemberExpression(member=`getAttribute`)),
+        JsStaticMemberExpression(member=$read) where {
+          $read <: or {
+            `dataset`,
+            `textContent`,
+            `innerHTML`,
+            `nodeValue`
+          }
+        },
+        JsStaticMemberExpression(object=$element, member=$link) where {
+          $link <: or {
+            `href`,
+            `src`
+          },
+          $element <: or {
+            r"(?i)^(?:\w*element|\w*node|anchor|link|img|image|iframe|embed|video|audio|source|a)$",
+            JsCallExpression(callee=JsStaticMemberExpression(member=$lookup)) where {
+              $lookup <: or {
+                `querySelector`,
+                `closest`,
+                `getElementById`
+              }
+            }
+          }
+        },
+        JsCallExpression(callee=$reader) where {
+          $reader <: or {
+            `getQueryParam`,
+            `getQueryParamValues`,
+            `getQueryParams`,
+            `getFragmentParam`,
+            `getFragmentParamValues`,
+            `getFragmentParams`
+          }
+        },
+        JsCallExpression(callee=JsStaticMemberExpression(object=$params, member=`get`)) where {
+          $params <: or {
+            JsStaticMemberExpression(member=`searchParams`),
+            JsNewExpression(callee=`URLSearchParams`)
+          }
+        }
+      },
+      register_diagnostic(span=$call, message="Read a url from markup or a query through the package's composed url hooks, not toBuiltUrl: hooks.repairAndResolveUrl(url, baseUrl). A built url comes only from literals and values the package already checked.")
+    },
+    // A url object's href is a value the package may have built, so a name that does not read as
+    // an element is left for a reader to judge.
+    and {
+      $url <: contains JsStaticMemberExpression(member=$link) where {
+        $link <: or {
+          `href`,
+          `src`
+        }
+      },
+      register_diagnostic(span=$call, message="Check whether this .href or .src is a url read from markup or a url the package built. A url read from markup goes through the package's composed url hooks: hooks.repairAndResolveUrl(url, baseUrl). A url the package built stays with toBuiltUrl and needs no suppression.", severity="info")
+    }
+  }
+}

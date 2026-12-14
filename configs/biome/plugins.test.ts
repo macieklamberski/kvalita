@@ -9,7 +9,7 @@ const pluginsDir = join(configsDir, 'plugins')
 const root = join(configsDir, '../..')
 const biome = join(root, 'node_modules/.bin/biome')
 const gritRegex = /\.grit$/
-const flagRegex = /\/\/ flag$/
+const markerRegex = /\/\/ (flag|info)$/
 const shadowNameRegex = /^ {4}`(\w+)`,?$/gm
 
 const byName = (left: string | undefined, right: string | undefined): number => {
@@ -17,6 +17,7 @@ const byName = (left: string | undefined, right: string | undefined): number => 
 }
 
 type Diagnostic = {
+  severity: string
   location: {
     start: {
       line: number
@@ -90,7 +91,8 @@ const runPlugin = (plugin: string, flags: Array<string>): string => {
   return `${result.stdout}${result.stderr}`
 }
 
-const lintFixture = (plugin: string): Array<number> => {
+// A reported line reads as its number and severity, so a line reported at two severities fails.
+const lintFixture = (plugin: string): Array<string> => {
   const printed = runPlugin(plugin, ['--reporter=json'])
   const json = printed.split('\n').find((line) => line.startsWith('{'))
 
@@ -99,22 +101,31 @@ const lintFixture = (plugin: string): Array<number> => {
   }
 
   const { diagnostics } = JSON.parse(json) as { diagnostics: Array<Diagnostic> }
-  const lines = diagnostics.map((diagnostic) => diagnostic.location.start.line)
+  const lines = diagnostics.map((diagnostic) => {
+    return `${diagnostic.location.start.line} ${diagnostic.severity}`
+  })
 
-  return [...new Set(lines)].sort((left, right) => left - right)
+  return [...new Set(lines)].toSorted(byName)
 }
 
-const readFlaggedLines = (plugin: string): Array<number> => {
+const severities: Record<string, string> = {
+  flag: 'error',
+  info: 'info',
+}
+
+const readFlaggedLines = (plugin: string): Array<string> => {
   const source = readFileSync(join(root, readFixturePath(plugin)), 'utf8')
-  const flagged: Array<number> = []
+  const flagged: Array<string> = []
 
   for (const [index, line] of source.split('\n').entries()) {
-    if (flagRegex.test(line)) {
-      flagged.push(index + 1)
+    const marker = markerRegex.exec(line)?.[1]
+
+    if (marker) {
+      flagged.push(`${index + 1} ${severities[marker]}`)
     }
   }
 
-  return flagged
+  return flagged.toSorted(byName)
 }
 
 describe('configs', () => {
