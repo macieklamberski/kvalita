@@ -1,26 +1,50 @@
 language js
 
-// A try that exists to catch JSON.parse is parseJson. When the parse opens the try and the catch
-// falls back to a constant, the try may still guard a later statement that throws, which the
-// plugin cannot see, so the message says to keep it then. A `?? ''` fed to JSON.parse is there
-// only to force the throw, and parseJson takes the nullish value itself.
+// A statement whose value is JSON.parse, as a declaration, an assignment or a return.
+pattern parseStatement() {
+  or {
+    JsVariableStatement(declaration=JsVariableDeclaration(declarators=[
+      JsVariableDeclarator(initializer=JsInitializerClause(expression=$parse))
+    ])),
+    JsExpressionStatement(expression=JsAssignmentExpression(right=$parse)),
+    JsReturnStatement(argument=$parse)
+  } where {
+    $parse <: r"(?s)JSON\.parse\(.*",
+    not $parse <: contains `JSON.parse($_ ?? '')`
+  }
+}
+
+// A declaration that only reshapes a string, such as text.replace(…), cannot throw, so a try
+// that opens with it still exists only for the parse after it.
+pattern stringPrep() {
+  JsVariableStatement(declaration=JsVariableDeclaration(declarators=[
+    JsVariableDeclarator(initializer=JsInitializerClause(expression=$prep))
+  ])) where {
+    $prep <: r"(?s)\w+\.(?:replace|replaceAll|trim|trimStart|trimEnd|slice|toLowerCase|toUpperCase)\(.*"
+  }
+}
+
+// A try that exists to catch JSON.parse is parseJson. When the parse opens the try, or follows
+// only string reshaping, and the catch falls back to a constant, the try may still guard a later
+// statement that throws, which the plugin cannot see, so the message says to keep it then. A
+// `?? ''` fed to JSON.parse is there only to force the throw, and parseJson takes the nullish
+// value itself.
 or {
   JsTryStatement() as $try where {
     $try <: `try { return JSON.parse($value) } catch { $fallback }`,
     register_diagnostic(span=$try, message="Parse with parseJson from trousse, which returns undefined for invalid JSON: parseJson(value) ?? fallback.")
   },
-  JsTryStatement(body=JsBlockStatement(statements=[
-    $first, ...
-  ]), catch_clause=JsCatchClause(body=$fallback)) as $try where {
+  JsTryStatement(body=JsBlockStatement(statements=$statements), catch_clause=JsCatchClause(body=$fallback)) as $try where {
     or {
-      $first <: JsVariableStatement(declaration=JsVariableDeclaration(declarators=[
-        JsVariableDeclarator(initializer=JsInitializerClause(expression=$parse))
-      ])),
-      $first <: JsExpressionStatement(expression=JsAssignmentExpression(right=$parse)),
-      $first <: JsReturnStatement(argument=$parse)
+      and { $statements <: [$first, ...], $first <: parseStatement() },
+      and { $statements <: [$prep, $first, ...], $prep <: stringPrep(), $first <: parseStatement() },
+      and {
+        $statements <: [$prep, $next, $first, ...],
+        $prep <: stringPrep(),
+        $next <: stringPrep(),
+        $first <: parseStatement()
+      }
     },
-    $parse <: r"(?s)JSON\.parse\(.*",
-    not $parse <: contains `JSON.parse($_ ?? '')`,
     not $try <: `try { return JSON.parse($_) } catch { $_ }`,
     $fallback <: r"(?s)\{\s*(?:return(?:\s+(?:false|true|undefined|null|\[\]|\{\}|'[^']*'|-?\d+))?\s*)?\}",
     register_diagnostic(span=$first, message="Parse with parseJson from trousse, which returns undefined for invalid JSON, and drop the try unless something else in it can throw: const message = parseJson(value).")
