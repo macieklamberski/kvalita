@@ -1,20 +1,53 @@
 language js
 
+// A part of an && chain, in any order and at any position, parentheses included. The walk stays
+// on the chain, so a part inside a call or a nested condition does not count.
+pattern conjunct($part) {
+  contains $part until not or {
+    `$_ && $_`,
+    JsParenthesizedExpression()
+  }
+}
+
+pattern isNumberPart($value) {
+  conjunct(part=or {
+    `isNumber($value)`,
+    `typeof $value === 'number'`
+  })
+}
+
+pattern isWholePart($value) {
+  conjunct(part=or {
+    `Number.isInteger($value)`,
+    `Number.isFinite($value)`
+  })
+}
+
+pattern isPresentPart($value) {
+  conjunct(part=or {
+    `$value !== undefined`,
+    `$value != null`,
+    `isPresent($value)`
+  })
+}
+
+pattern isFinitePart($value) { conjunct(part=`Number.isFinite($value)`) }
+
+// Each chain is reported once, at the shortest run of it that holds both parts.
 or {
-  or {
-    `isNumber($value) && Number.isInteger($value)`,
-    `typeof $value === 'number' && Number.isInteger($value)`,
-    `isNumber($value) && Number.isFinite($value)`,
-    `typeof $value === 'number' && Number.isFinite($value)`
-  } as $check where {
+  `$left && $right` as $check where {
+    $check <: isWholePart($value),
+    $check <: isNumberPart($value),
+    not $left <: and { isWholePart($value),
+    isNumberPart($value) },
     register_diagnostic(span=$check, message="Narrow with isInteger or isFiniteNumber from trousse, which reject NaN and Infinity: isInteger(value).")
   },
   // Number.isFinite already rejects undefined and null, so a presence check before it adds nothing.
-  or {
-    `$value !== undefined && Number.isFinite($value)`,
-    `$value != null && Number.isFinite($value)`,
-    `isPresent($value) && Number.isFinite($value)`
-  } as $check where {
+  `$left && $right` as $check where {
+    $check <: isFinitePart($value),
+    $check <: isPresentPart($value),
+    not $left <: and { isFinitePart($value),
+    isPresentPart($value) },
     register_diagnostic(span=$check, message="Narrow with isFiniteNumber from trousse, which already rejects undefined and null: isFiniteNumber(value).")
   }
 }

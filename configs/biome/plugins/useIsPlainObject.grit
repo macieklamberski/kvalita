@@ -1,0 +1,10 @@
+language js
+
+or {
+  `Object.getPrototypeOf($value) === Object.prototype`,
+  `Object.getPrototypeOf($value) !== Object.prototype`,
+  `Object.prototype.toString.call($value) === '[object Object]'`,
+  `Object.prototype.toString.call($value) !== '[object Object]'`
+} as $check where {
+  register_diagnostic(span=$check, message="Test for a plain object with isPlainObject from trousse, which also rejects null and an array: isPlainObject(value).")
+}

@@ -12,3 +12,10 @@ const g = maybe != null && Number.isFinite(maybe) // flag
 const h = isPresent(maybe) && Number.isFinite(maybe) // flag
 const i = maybe !== undefined && Number.isInteger(maybe)
 const j = maybe !== undefined && maybe > 0
+declare const isReady: boolean
+const k = Number.isInteger(value) && isNumber(value) // flag
+const l = isReady && typeof value === 'number' && Number.isFinite(value) // flag
+const m = Number.isFinite(maybe) && maybe !== undefined // flag
+const n = isReady && isPresent(maybe) && Number.isFinite(maybe) && maybe > 0 // flag
+const o = isNumber(value) && Number.isInteger(maybe)
+const p = isNumber(value) && [Number.isInteger(value)].some(Boolean)
