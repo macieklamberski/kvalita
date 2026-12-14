@@ -4,6 +4,7 @@ declare const element: Element
 declare const iframe: HTMLIFrameElement
 declare const anchor: HTMLAnchorElement
 declare const url: URL
+declare const entry: { src: string }
 declare const id: string
 declare const hooks: { cleanUrl: (url: string) => string }
 const attribute = toBuiltUrl(element.getAttribute('data-src')) // flag
@@ -23,7 +24,11 @@ const params = toBuiltUrl(new URLSearchParams(url.search).get('url')) // flag
 const embed = toBuiltUrl(`https://www.youtube.com/embed/${getQueryParam(url, 'v')}`) // flag
 const literal = toBuiltUrl('https://www.youtube.com/oembed')
 const composed = toBuiltUrl(`https://www.youtube.com/embed/${id}`)
-const fromUrl = toBuiltUrl(url.href)
+const fromUrl = toBuiltUrl(url.href) // info
+const fromEntry = toBuiltUrl(entry.src) // info
+const resolved = toBuiltUrl(new URL(id, url).href) // info
+const both = toBuiltUrl(`${anchor.href}#${url.href}`) // flag
+const elementFirst = toBuiltUrl(`${url.href}${anchor.href}`) // flag
 const variable = toBuiltUrl(id)
 const cleaned = hooks.cleanUrl(element.getAttribute('src') ?? '')
 const read = element.getAttribute('src')
