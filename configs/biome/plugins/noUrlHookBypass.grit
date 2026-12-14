@@ -12,7 +12,7 @@ or {
       `parseUrl`,
       `isHttpUrl`
     },
-    register_diagnostic(span=$call, message="Read the url through the package's composed url hooks, which run the caller's repairUrlFn and resolveUrlFn once: hooks.repairAndResolveUrl(url, baseUrl). Only the composition module calls repairUrl, resolveUrl, parseUrl or isHttpUrl directly, with a biome-ignore-all and its reason.")
+    register_diagnostic(span=$call, message="Read the url through the package's composed url hooks, which run the caller's repairUrlFn and resolveUrlFn once: hooks.repairAndResolveUrl(url, baseUrl). Parse a resolved url with parseResolvedUrl(url). Only the composition module calls repairUrl, resolveUrl, parseUrl or isHttpUrl directly, with a biome-ignore-all and its reason.")
   },
   // A type argument on the composed repair sets the url type by hand, so a url a hook already
   // answered with passes as one to repair, and tsc no longer reports the second repair.

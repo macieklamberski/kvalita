@@ -1,6 +1,7 @@
-import { isHttpUrl, parseUrl, repairUrl, resolveUrl } from 'trousse'
+import { isHttpUrl, parseResolvedUrl, parseUrl, repairUrl, resolveUrl } from 'trousse'
 
 declare const value: string
+declare const resolvedUrl: Parameters<typeof parseResolvedUrl>[0]
 declare const base: string
 declare const hooks: {
   repairUrl: <TUrl extends string>(url: TUrl) => string
@@ -21,3 +22,4 @@ const hooked = hooks.resolveUrl(hooks.repairUrl(value), base)
 const inferred = hooks.repairAndResolveUrl(value, base)
 const local = repair(value)
 const referenced = [repairUrl, resolveUrl]
+const resolvedHost = parseResolvedUrl(resolvedUrl)?.hostname
