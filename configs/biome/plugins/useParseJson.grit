@@ -8,10 +8,7 @@ pattern parseStatement() {
     ])),
     JsExpressionStatement(expression=JsAssignmentExpression(right=$parse)),
     JsReturnStatement(argument=$parse)
-  } where {
-    $parse <: r"(?s)JSON\.parse\(.*",
-    not $parse <: contains `JSON.parse($_ ?? '')`
-  }
+  } where { $parse <: r"(?s)JSON\.parse\(.*", not $parse <: contains `JSON.parse($_ ?? '')` }
 }
 
 // A declaration that only reshapes a string, such as text.replace(…), cannot throw, so a try
@@ -37,7 +34,11 @@ or {
   JsTryStatement(body=JsBlockStatement(statements=$statements), catch_clause=JsCatchClause(body=$fallback)) as $try where {
     or {
       and { $statements <: [$first, ...], $first <: parseStatement() },
-      and { $statements <: [$prep, $first, ...], $prep <: stringPrep(), $first <: parseStatement() },
+      and {
+        $statements <: [$prep, $first, ...],
+        $prep <: stringPrep(),
+        $first <: parseStatement()
+      },
       and {
         $statements <: [$prep, $next, $first, ...],
         $prep <: stringPrep(),
