@@ -1,16 +1,81 @@
 language js
 
+// A part of an && or || chain, in any order and at any position, parentheses included. The walk
+// stays on the chain, so a part inside a call or a nested condition does not count.
+pattern conjunct($part) {
+  contains $part until not or {
+    `$_ && $_`,
+    JsParenthesizedExpression()
+  }
+}
+
+pattern disjunct($part) {
+  contains $part until not or {
+    `$_ || $_`,
+    JsParenthesizedExpression()
+  }
+}
+
+pattern isObjectPart($value) { conjunct(part=`typeof $value === 'object'`) }
+
+pattern isPresentPart($value) {
+  conjunct(part=or {
+    `$value !== null`,
+    `!!$value`,
+    $value
+  })
+}
+
+pattern isNotArrayPart($value) { conjunct(part=`!Array.isArray($value)`) }
+
+pattern isNotObjectPart($value) { disjunct(part=`typeof $value !== 'object'`) }
+
+pattern isMissingPart($value) {
+  disjunct(part=or {
+    `$value === null`,
+    `!$value`
+  })
+}
+
+pattern isArrayPart($value) { disjunct(part=`Array.isArray($value)`) }
+
+// Each chain is reported once, at the shortest run of it that holds every part.
 or {
-  `typeof $value === 'object' && $value !== null && !Array.isArray($value)`,
-  `$value !== null && typeof $value === 'object' && !Array.isArray($value)`,
-  `typeof $value === 'object' && !Array.isArray($value) && $value !== null`,
-  `!!$value && typeof $value === 'object' && !Array.isArray($value)`,
-  `$value && typeof $value === 'object' && !Array.isArray($value)`,
-  `typeof $value === 'object' && !!$value && !Array.isArray($value)`,
-  `typeof $value === 'object' && $value && !Array.isArray($value)`,
-  `typeof $value !== 'object' || $value === null || Array.isArray($value)`,
-  `$value === null || typeof $value !== 'object' || Array.isArray($value)`,
-  `!$value || typeof $value !== 'object' || Array.isArray($value)`
-} as $test where {
-  register_diagnostic(span=$test, message="Test for a non-array object with isObject from trousse: isObject(value).")
+  `$left && $right` as $test where {
+    $test <: isObjectPart($value),
+    $test <: isPresentPart($value),
+    $test <: isNotArrayPart($value),
+    not $left <: and { isObjectPart($value),
+    isPresentPart($value),
+    isNotArrayPart($value) },
+    register_diagnostic(span=$test, message="Test for a non-array object with isObject from trousse: isObject(value).")
+  },
+  `$left || $right` as $test where {
+    $test <: isNotObjectPart($value),
+    $test <: isMissingPart($value),
+    $test <: isArrayPart($value),
+    not $left <: and { isNotObjectPart($value),
+    isMissingPart($value),
+    isArrayPart($value) },
+    register_diagnostic(span=$test, message="Test for a non-array object with isObject from trousse: !isObject(value).")
+  },
+  // Without the array test, the chain also accepts an array.
+  `$left && $right` as $test where {
+    $test <: isObjectPart($value),
+    $test <: isPresentPart($value),
+    not $left <: and { isObjectPart($value),
+    isPresentPart($value) },
+    not $test <: isNotArrayPart($value),
+    not $test <: within ( `$_ && $_` as $outer where { $outer <: isNotArrayPart($value) }),
+    register_diagnostic(span=$test, message="Test for an object with isObject from trousse, which rejects an array: isObject(value), or isObject(value) || Array.isArray(value) where an array counts.")
+  },
+  `$left || $right` as $test where {
+    $test <: isNotObjectPart($value),
+    $test <: isMissingPart($value),
+    not $left <: and { isNotObjectPart($value),
+    isMissingPart($value) },
+    not $test <: isArrayPart($value),
+    not $test <: within ( `$_ || $_` as $outer where { $outer <: isArrayPart($value) }),
+    register_diagnostic(span=$test, message="Test for an object with isObject from trousse, which rejects an array: !isObject(value), or !isObject(value) && !Array.isArray(value) where an array counts.")
+  }
 }

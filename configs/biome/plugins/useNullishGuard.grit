@@ -1,12 +1,37 @@
 language js
 
+// A part of an && or || chain, in any order and at any position, parentheses included. The walk
+// stays on the chain, so a part inside a call or a nested condition does not count.
+pattern conjunct($part) {
+  contains $part until not or {
+    `$_ && $_`,
+    JsParenthesizedExpression()
+  }
+}
+
+pattern disjunct($part) {
+  contains $part until not or {
+    `$_ || $_`,
+    JsParenthesizedExpression()
+  }
+}
+
+// Each chain is reported once, at the shortest run of it that holds both parts.
 or {
   `$value == null`,
   `$value != null`,
-  `$value === null || $value === undefined`,
-  `$value === undefined || $value === null`,
-  `$value !== null && $value !== undefined`,
-  `$value !== undefined && $value !== null`
+  `$left || $right` as $test where {
+    $test <: disjunct(part=`$value === null`),
+    $test <: disjunct(part=`$value === undefined`),
+    not $left <: and { disjunct(part=`$value === null`),
+    disjunct(part=`$value === undefined`) }
+  },
+  `$left && $right` as $test where {
+    $test <: conjunct(part=`$value !== null`),
+    $test <: conjunct(part=`$value !== undefined`),
+    not $left <: and { conjunct(part=`$value !== null`),
+    conjunct(part=`$value !== undefined`) }
+  }
 } as $check where {
   register_diagnostic(span=$check, message="Test for null or undefined with isNullish or isPresent from trousse: isPresent(value).")
 }
