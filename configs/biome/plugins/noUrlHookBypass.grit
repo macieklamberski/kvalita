@@ -1,0 +1,15 @@
+language js
+
+// A url from input reaches a parse, a compare or the output only through the composed url hooks,
+// which run the caller's repairUrlFn and resolveUrlFn and drop anything but an http(s) url. A
+// direct call skips the caller's hooks, and a second repair decodes the url again.
+JsCallExpression(callee = $callee) as $call where {
+  $callee <: JsIdentifierExpression(),
+  $callee <: or {
+    `repairUrl`,
+    `resolveUrl`,
+    `parseUrl`,
+    `isHttpUrl`
+  },
+  register_diagnostic(span=$call, message="Read the url through the package's composed url hooks, which run the caller's repairUrlFn and resolveUrlFn once: hooks.repairAndResolveUrl(url, baseUrl). Only the composition module calls repairUrl, resolveUrl, parseUrl or isHttpUrl directly, with a biome-ignore-all and its reason.")
+}

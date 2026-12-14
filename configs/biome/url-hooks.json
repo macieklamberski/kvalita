@@ -1,0 +1,14 @@
+{
+  "$schema": "https://biomejs.dev/schemas/latest/schema.json",
+  "root": false,
+  "plugins": [],
+  "overrides": [
+    {
+      "includes": ["**", "!**/*.test.ts", "!**/*.test.tsx"],
+      "plugins": [
+        "./node_modules/kvalita/configs/biome/plugins/noUrlHookBypass.grit",
+        "./node_modules/kvalita/configs/biome/plugins/noReadUrlCast.grit"
+      ]
+    }
+  ]
+}

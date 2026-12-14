@@ -29,6 +29,7 @@
     "./biome-react": "./configs/biome/react.json",
     "./biome-drizzle": "./configs/biome/drizzle.json",
     "./biome-locales": "./configs/biome/locales.json",
+    "./biome-url-hooks": "./configs/biome/url-hooks.json",
     "./commitlint": "./configs/commitlint.json",
     "./semantic-release": "./configs/semantic-release.mjs",
     "./semantic-release-dry-run": "./configs/semantic-release-dry-run.json"

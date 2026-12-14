@@ -36,6 +36,7 @@ const configs = [
   'react.json',
   'drizzle.json',
   'locales.json',
+  'url-hooks.json',
   'upcoming.json',
 ]
 
