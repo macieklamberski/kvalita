@@ -1,0 +1,52 @@
+language js
+
+// A built url comes from literals and values the package checked. A url read from markup or a
+// query is input, which reaches a parse or the output only through the composed url hooks.
+`toBuiltUrl($url)` as $call where {
+  $url <: contains or {
+    JsCallExpression(callee=JsStaticMemberExpression(member=`getAttribute`)),
+    JsStaticMemberExpression(member=$read) where {
+      $read <: or {
+        `dataset`,
+        `textContent`,
+        `innerHTML`,
+        `nodeValue`
+      }
+    },
+    // A url object's href is a value the package may have built, so only a name or a lookup that
+    // reads as an element counts.
+    JsStaticMemberExpression(object=$element, member=$link) where {
+      $link <: or {
+        `href`,
+        `src`
+      },
+      $element <: or {
+        r"(?i)^(?:\w*element|\w*node|anchor|link|img|image|iframe|embed|video|audio|source|a)$",
+        JsCallExpression(callee=JsStaticMemberExpression(member=$lookup)) where {
+          $lookup <: or {
+            `querySelector`,
+            `closest`,
+            `getElementById`
+          }
+        }
+      }
+    },
+    JsCallExpression(callee=$reader) where {
+      $reader <: or {
+        `getQueryParam`,
+        `getQueryParamValues`,
+        `getQueryParams`,
+        `getFragmentParam`,
+        `getFragmentParamValues`,
+        `getFragmentParams`
+      }
+    },
+    JsCallExpression(callee=JsStaticMemberExpression(object=$params, member=`get`)) where {
+      $params <: or {
+        JsStaticMemberExpression(member=`searchParams`),
+        JsNewExpression(callee=`URLSearchParams`)
+      }
+    }
+  },
+  register_diagnostic(span=$call, message="Read a url from markup or a query through the package's composed url hooks, not toBuiltUrl: hooks.repairAndResolveUrl(url, baseUrl). A built url comes only from literals and values the package already checked.")
+}

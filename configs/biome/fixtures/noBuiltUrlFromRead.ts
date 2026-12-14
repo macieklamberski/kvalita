@@ -1,0 +1,29 @@
+import { getFragmentParam, getQueryParam, getQueryParamValues, toBuiltUrl } from 'trousse'
+
+declare const element: Element
+declare const iframe: HTMLIFrameElement
+declare const anchor: HTMLAnchorElement
+declare const url: URL
+declare const id: string
+declare const hooks: { cleanUrl: (url: string) => string }
+const attribute = toBuiltUrl(element.getAttribute('data-src')) // flag
+const optional = toBuiltUrl(element?.getAttribute('href')) // flag
+const dataset = toBuiltUrl(element.dataset.url) // flag
+const text = toBuiltUrl(element.textContent) // flag
+const markup = toBuiltUrl(element.innerHTML) // flag
+const nodeValue = toBuiltUrl(element.firstChild?.nodeValue) // flag
+const source = toBuiltUrl(iframe.src) // flag
+const link = toBuiltUrl(anchor.href) // flag
+const found = toBuiltUrl(element.querySelector('a')?.href) // flag
+const query = toBuiltUrl(getQueryParam(url, 'url')) // flag
+const values = toBuiltUrl(getQueryParamValues(url, 'url')[0]) // flag
+const fragment = toBuiltUrl(getFragmentParam(url, 'url')) // flag
+const search = toBuiltUrl(url.searchParams.get('url')) // flag
+const params = toBuiltUrl(new URLSearchParams(url.search).get('url')) // flag
+const embed = toBuiltUrl(`https://www.youtube.com/embed/${getQueryParam(url, 'v')}`) // flag
+const literal = toBuiltUrl('https://www.youtube.com/oembed')
+const composed = toBuiltUrl(`https://www.youtube.com/embed/${id}`)
+const fromUrl = toBuiltUrl(url.href)
+const variable = toBuiltUrl(id)
+const cleaned = hooks.cleanUrl(element.getAttribute('src') ?? '')
+const read = element.getAttribute('src')
