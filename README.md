@@ -41,7 +41,7 @@ A project adds the configs that fit it after `kvalita/biome`:
 - `kvalita/biome-react` for a React app's components.
 - `kvalita/biome-drizzle` for a project that queries through Drizzle.
 - `kvalita/biome-locales` for a project that keeps its error messages under `errors` in `src/locales.json`. It reports at info level for now, so it never fails a run.
-- `kvalita/biome-url-hooks` for a feed package that reads every url through trousse's `composeUrlHooks`. It flags a direct `repairUrl`, `resolveUrl`, `parseUrl` or `isHttpUrl` call and a cast to `ReadUrl`, `RepairedUrl` or `MatchedUrl`. The package's composition module opts out with a `biome-ignore-all` comment and its reason.
+- `kvalita/biome-url-hooks` for a feed package that reads every url through trousse's `composeUrlHooks`. It flags a direct `repairUrl`, `resolveUrl`, `parseUrl` or `isHttpUrl` call and a cast to `ResolvedUrl`, `RepairedUrl` or `MatchedUrl`. The package's composition module opts out with a `biome-ignore-all` comment and its reason.
 
 ```json
 {
