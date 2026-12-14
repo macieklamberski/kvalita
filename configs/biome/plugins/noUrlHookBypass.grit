@@ -3,7 +3,7 @@ language js
 // A url from input reaches a parse, a compare or the output only through the composed url hooks,
 // which run the caller's repairUrlFn and resolveUrlFn and drop anything but an http(s) url. A
 // direct call skips the caller's hooks, and a second repair decodes the url again.
-JsCallExpression(callee = $callee) as $call where {
+JsCallExpression(callee=$callee) as $call where {
   $callee <: JsIdentifierExpression(),
   $callee <: or {
     `repairUrl`,
