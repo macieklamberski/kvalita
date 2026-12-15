@@ -3,14 +3,17 @@ language js
 // Only the composed url hooks return a ResolvedUrl, a RepairedUrl or a MatchedUrl, so a cast mints one
 // from a string no hook was handed, and the type no longer proves the url came through them. A
 // BuiltUrl comes only from toBuiltUrl, whose argument noBuiltUrlFromRead checks.
-`$value as $type` as $cast where {
+or {
+  `$value as $type`,
+  TsTypeAssertionExpression(ty=$type)
+} as $cast where {
   or {
     and {
-      $type <: r"(?s)(?:.*\|\s*)?(?:Nullish<\s*)?(?:ResolvedUrl|RepairedUrl|MatchedUrl)(?:\s*>)?(?:\s*\|.*)?",
+      $type <: r"(?s).*\b(?:ResolvedUrl|RepairedUrl|MatchedUrl)\b.*",
       register_diagnostic(span=$cast, message="Get the url from the package's composed url hooks instead of casting a string to it: hooks.repairAndResolveUrl(url, baseUrl). Only the composition module mints one, with a biome-ignore-all and its reason.")
     },
     and {
-      $type <: r"(?s)(?:.*\|\s*)?(?:Nullish<\s*)?BuiltUrl(?:\s*>)?(?:\s*\|.*)?",
+      $type <: r"(?s).*\bBuiltUrl\b.*",
       register_diagnostic(span=$cast, message="Mark a url the package built with toBuiltUrl(url) instead of casting a string to BuiltUrl.")
     }
   }

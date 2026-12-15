@@ -14,6 +14,29 @@ or {
     },
     register_diagnostic(span=$call, message="Read the url through the package's composed url hooks, which run the caller's repairUrlFn and resolveUrlFn once: hooks.repairAndResolveUrl(url, baseUrl). Parse a resolved url with parseResolvedUrl(url). Only the composition module calls repairUrl, resolveUrl, parseUrl or isHttpUrl directly, with a biome-ignore-all and its reason.")
   },
+  // The same helpers imported from trousse under another name, or called on a namespace import.
+  JsCallExpression(callee=$callee) as $call where {
+    $callee <: JsIdentifierExpression(),
+    $program <: contains JsNamedImportSpecifier(name=$imported, local_name=$callee) as $specifier where {
+      $imported <: r"repairUrl|resolveUrl|parseUrl|isHttpUrl",
+      $specifier <: within JsImport() as $statement,
+      $statement <: r"(?s).*\bfrom\s*['\"]trousse['\"].*"
+    },
+    register_diagnostic(span=$call, message="Read the url through the package's composed url hooks, which run the caller's repairUrlFn and resolveUrlFn once: hooks.repairAndResolveUrl(url, baseUrl). Parse a resolved url with parseResolvedUrl(url). Only the composition module calls repairUrl, resolveUrl, parseUrl or isHttpUrl directly, with a biome-ignore-all and its reason.")
+  },
+  JsCallExpression(callee=JsStaticMemberExpression(object=$object, member=$member)) as $call where {
+    $object <: JsIdentifierExpression(),
+    $member <: or {
+      `repairUrl`,
+      `resolveUrl`,
+      `parseUrl`,
+      `isHttpUrl`
+    },
+    $program <: contains JsImportNamespaceClause(namespace_specifier=JsNamespaceImportSpecifier(local_name=$object)) as $statement where {
+      $statement <: r"(?s).*\bfrom\s*['\"]trousse['\"].*"
+    },
+    register_diagnostic(span=$call, message="Read the url through the package's composed url hooks, which run the caller's repairUrlFn and resolveUrlFn once: hooks.repairAndResolveUrl(url, baseUrl). Parse a resolved url with parseResolvedUrl(url). Only the composition module calls repairUrl, resolveUrl, parseUrl or isHttpUrl directly, with a biome-ignore-all and its reason.")
+  },
   // A type argument on the composed repair sets the url type by hand, so a url a hook already
   // answered with passes as one to repair, and tsc no longer reports the second repair.
   JsCallExpression(callee=$callee, type_arguments=$arguments) as $call where {

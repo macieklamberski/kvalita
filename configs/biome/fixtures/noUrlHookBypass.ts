@@ -1,4 +1,8 @@
 import { isHttpUrl, parseResolvedUrl, parseUrl, repairUrl, resolveUrl } from 'trousse'
+import * as trousse from 'trousse'
+import { parseUrl as parse, resolveUrl as resolveAgainst } from 'trousse'
+import * as local from './local'
+import { parseUrl as parseLocal } from './local'
 
 declare const value: string
 declare const resolvedUrl: Parameters<typeof parseResolvedUrl>[0]
@@ -18,6 +22,14 @@ const twice = resolveUrl(repairUrl(value), base) // flag
 const typed = hooks.repairUrl<string>(value) // flag
 const typedResolved = hooks.repairAndResolveUrl<string>(value, base) // flag
 const optional = hooks?.repairUrl<string>(value) // flag
+const aliased = parse(value) // flag
+const aliasedResolved = resolveAgainst(value, base) // flag
+const namespaced = trousse.parseUrl(value) // flag
+const namespacedOptional = trousse?.isHttpUrl(value) // flag
+const namespacedRepaired = trousse.repairUrl(value) // flag
+const localParsed = parseLocal(value)
+const localNamespaced = local.parseUrl(value)
+const namespacedOther = trousse.parseResolvedUrl(resolvedUrl)
 const hooked = hooks.resolveUrl(hooks.repairUrl(value), base)
 const inferred = hooks.repairAndResolveUrl(value, base)
 const local = repair(value)
