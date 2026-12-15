@@ -16,6 +16,8 @@ declare const hooks: {
   resolveUrl: (url: string, baseUrl?: string) => string | undefined
 }
 const { repairUrl: repair } = hooks
+export const parseFeedUrl = parse
+const readLocal = parseLocal
 const repaired = repairUrl(value) // flag
 const resolved = resolveUrl(value, base) // flag
 const parsed = parseUrl(value) // flag
@@ -29,7 +31,9 @@ const aliasedResolved = resolveAgainst(value, base) // flag
 const namespaced = trousse.parseUrl(value) // flag
 const namespacedOptional = trousse?.isHttpUrl(value) // flag
 const namespacedRepaired = trousse.repairUrl(value) // flag
+const reexported = parseFeedUrl(value) // flag
 const localParsed = parseLocal(value)
+const localAliased = readLocal(value)
 const localNamespaced = local.parseUrl(value)
 const namespacedOther = trousse.parseResolvedUrl(resolvedUrl)
 const hooked = hooks.resolveUrl(hooks.repairUrl(value), base)
