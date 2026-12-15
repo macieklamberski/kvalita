@@ -3,7 +3,7 @@ language js
 // The trousse matchers trim string patterns, so a space around one never reaches the compare.
 pattern padded_pattern() {
   JsStringLiteralExpression() as $pattern where {
-    $pattern <: r"(?s)[\"'](?:\s|\\[tnrv]).*|.*(?:\s|\\[tnrv])[\"']",
+    $pattern <: r"(?s)(?:[\"'](?:\s|\\[tnrv]).*|.*(?:\s|\\[tnrv])[\"'])",
     register_diagnostic(span=$pattern, message="Drop the space around the pattern, since the trousse matchers trim it: a whole word takes anyWordMatchesAnyOf or a regex.")
   }
 }
