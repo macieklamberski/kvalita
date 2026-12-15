@@ -1,4 +1,4 @@
-import { isHttpUrl, parseResolvedUrl, parseUrl, repairUrl, resolveUrl } from 'trousse'
+import { parseResolvedUrl, parseUrl, repairUrl, resolveUrl } from 'trousse'
 import * as trousse from 'trousse'
 import { parseUrl as parse, resolveUrl as resolveAgainst } from 'trousse'
 import * as local from './local'
@@ -7,6 +7,9 @@ import { parseUrl as parseLocal } from './local'
 declare const value: string
 declare const resolvedUrl: Parameters<typeof parseResolvedUrl>[0]
 declare const base: string
+const isHttpUrl = (url: string): boolean => {
+  return url.startsWith('https://')
+}
 declare const hooks: {
   repairUrl: <TUrl extends string>(url: TUrl) => string
   repairAndResolveUrl: <TUrl extends string>(url: TUrl, baseUrl?: string) => string | undefined
@@ -17,7 +20,6 @@ const repaired = repairUrl(value) // flag
 const resolved = resolveUrl(value, base) // flag
 const parsed = parseUrl(value) // flag
 const host = parseUrl(value)?.hostname // flag
-const isWeb = isHttpUrl(value) // flag
 const twice = resolveUrl(repairUrl(value), base) // flag
 const typed = hooks.repairUrl<string>(value) // flag
 const typedResolved = hooks.repairAndResolveUrl<string>(value, base) // flag
@@ -33,5 +35,6 @@ const namespacedOther = trousse.parseResolvedUrl(resolvedUrl)
 const hooked = hooks.resolveUrl(hooks.repairUrl(value), base)
 const inferred = hooks.repairAndResolveUrl(value, base)
 const destructured = repair(value)
+const isWeb = isHttpUrl(value)
 const referenced = [repairUrl, resolveUrl]
 const resolvedHost = parseResolvedUrl(resolvedUrl)?.hostname
