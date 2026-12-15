@@ -27,15 +27,23 @@ pattern trousseUrlHelper() {
 // which run the caller's repairUrlFn and resolveUrlFn and drop anything but an http(s) url. A
 // direct call skips the caller's hooks, and a second repair decodes the url again.
 or {
-  // The helpers imported from trousse, or a const the file binds or re-exports them as. A function
-  // of the package's own with the same name, such as a composed hook, passes.
+  // The helpers imported from trousse, or a top-level const the file binds or re-exports them as. A
+  // function of the package's own with the same name, such as a composed hook, passes.
   JsCallExpression(callee=$callee) as $call where {
     $callee <: JsIdentifierExpression(),
     or {
       $callee <: trousseUrlHelper(),
-      $program <: contains JsVariableDeclarator(id=$callee, initializer=JsInitializerClause(expression=$alias)) where {
-        $alias <: JsIdentifierExpression(),
-        $alias <: trousseUrlHelper()
+      and {
+        $program <: JsModule(items=$items),
+        $items <: some or {
+          JsVariableStatement(declaration=JsVariableDeclaration(declarators=$declarators)),
+          JsExport(export_clause=JsVariableDeclarationClause(declaration=JsVariableDeclaration(declarators=$declarators)))
+        } where {
+          $declarators <: some JsVariableDeclarator(id=$callee, initializer=JsInitializerClause(expression=$alias)) where {
+            $alias <: JsIdentifierExpression(),
+            $alias <: trousseUrlHelper()
+          }
+        }
       }
     },
     register_diagnostic(span=$call, message="Read the url through the package's composed url hooks, which run the caller's repairUrlFn and resolveUrlFn once: hooks.repairAndResolveUrl(url, baseUrl). Parse a resolved url with parseResolvedUrl(url). Only the composition module calls repairUrl, resolveUrl, parseUrl or isHttpUrl directly, with a biome-ignore-all and its reason.")
