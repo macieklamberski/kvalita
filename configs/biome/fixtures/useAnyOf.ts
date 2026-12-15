@@ -19,6 +19,7 @@ declare const map: Map<string, number>
 const set = new Set(['embed', 'watch'])
 const built = new Set(list.map((item) => item))
 const hasLiteral = set.has(route.toLowerCase()) // flag
+// @ts-expect-error The optional chain can be undefined, which the parameter refuses.
 const hasOptional = set.has(kind?.toLowerCase()) // flag
 const isVideo = kind?.toLowerCase() === 'video' // flag
 const isNotVideo = kind?.toLowerCase() !== 'video' // flag
@@ -44,9 +45,12 @@ const isPlural = /^(embeds?|watch)$/i.test(route)
 declare const maybeRoutes: Array<string> | undefined
 const isMaybeUpper = kind?.toUpperCase() === 'EMBED' // flag
 const isMaybeNotUpper = 'EMBED' !== kind?.toUpperCase() // flag
+// @ts-expect-error The optional chain can be undefined, which the parameter refuses.
 const isMaybeListed = routes.includes(kind?.toLowerCase()) // flag
+// @ts-expect-error The optional chain can be undefined, which the parameter refuses.
 const isMaybeInline = ['embed', 'share'].includes(kind?.toUpperCase()) // flag
 const isListMaybe = maybeRoutes?.includes(route.toLowerCase()) // flag
+// @ts-expect-error The optional chain can be undefined, which the parameter refuses.
 const isBothMaybe = maybeRoutes?.includes(kind?.toLowerCase()) // flag
 const isMaybeSome = list.some((item) => item === kind?.toLowerCase()) // flag
 const isSomeMaybe = maybeRoutes?.some((item) => item === route.toLowerCase()) // flag

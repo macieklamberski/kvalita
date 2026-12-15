@@ -9,6 +9,7 @@ const prefixes = ['http', 'feed']
 const wordSet = new Set(['rss', 'atom'])
 const hasXml = type.toLowerCase().indexOf('xml') !== -1 // flag
 const lacksXml = type.toLowerCase().indexOf('xml') === -1 // flag
+// @ts-expect-error The optional chain can be undefined, which the comparison refuses.
 const hasAtom = kind?.toLowerCase().indexOf('atom') >= 0 // flag
 const isHttp = url.toLowerCase().indexOf('http') === 0 // flag
 const isPrefixed = prefixes.some((pattern) => url.toLowerCase().startsWith(pattern)) // flag
