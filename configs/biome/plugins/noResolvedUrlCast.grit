@@ -1,12 +1,12 @@
 language js
 
-// The type a cast mints a brand with: the brand itself, a union member, an array element or the
-// argument of Nullish, Array or ReadonlyArray. A brand inside another generic, such as
-// Exclude<Url, ResolvedUrl>, or in a function parameter mints nothing.
+// The type a cast mints a brand with: the brand itself, a union member, an array element, the
+// argument of Nullish, Array, ReadonlyArray, Set, ReadonlySet or Promise, or a Map or Record value.
+// A brand in another generic, such as Exclude<Url, ResolvedUrl>, or a parameter mints nothing.
 pattern mintsBrand() {
   or {
     TsReferenceType() as $reference where {
-      $reference <: r"ResolvedUrl|RepairedUrl|MatchedUrl|BuiltUrl"
+      $reference <: r"(?:ResolvedUrl|RepairedUrl|MatchedUrl|BuiltUrl)"
     },
     TsUnionType(types=$types) where { $types <: some mintsBrand() },
     TsArrayType(element_type=$element) where { $element <: mintsBrand() },
@@ -15,9 +15,20 @@ pattern mintsBrand() {
       $wrapper <: or {
         `Nullish`,
         `Array`,
-        `ReadonlyArray`
+        `ReadonlyArray`,
+        `Set`,
+        `ReadonlySet`,
+        `Promise`
       },
       $arguments <: some mintsBrand()
+    },
+    TsReferenceType(name=$wrapper, type_arguments=TsTypeArguments(ts_type_argument_list=$pair)) where {
+      $wrapper <: or {
+        `Map`,
+        `Record`
+      },
+      $pair <: [$_, $value],
+      $value <: mintsBrand()
     }
   }
 }
