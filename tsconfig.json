@@ -8,5 +8,10 @@
     "noEmit": true,
     "types": ["bun"]
   },
-  "include": ["configs/biome/plugins.test.ts"]
+  "include": [
+    "configs/biome/plugins.test.ts",
+    "configs/biome/fixtures/noBuiltUrlFromRead.ts",
+    "configs/biome/fixtures/noResolvedUrlCast.ts",
+    "configs/biome/fixtures/noUrlHookBypass.ts"
+  ]
 }
