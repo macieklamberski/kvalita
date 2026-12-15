@@ -32,6 +32,6 @@ const localNamespaced = local.parseUrl(value)
 const namespacedOther = trousse.parseResolvedUrl(resolvedUrl)
 const hooked = hooks.resolveUrl(hooks.repairUrl(value), base)
 const inferred = hooks.repairAndResolveUrl(value, base)
-const local = repair(value)
+const destructured = repair(value)
 const referenced = [repairUrl, resolveUrl]
 const resolvedHost = parseResolvedUrl(resolvedUrl)?.hostname
