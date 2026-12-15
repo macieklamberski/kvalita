@@ -1,4 +1,4 @@
-import { parseResolvedUrl, parseUrl, repairUrl, resolveUrl } from 'trousse'
+import { parseResolvedUrl, parseUrl, type RepairUrlFn, repairUrl, resolveUrl } from 'trousse'
 import * as trousse from 'trousse'
 import { parseUrl as parse, resolveUrl as resolveAgainst } from 'trousse'
 import * as local from './local'
@@ -16,7 +16,7 @@ declare const hooks: {
   resolveUrl: (url: string, baseUrl?: string) => string | undefined
 }
 const { repairUrl: repair } = hooks
-export const parseFeedUrl = parse
+export const parseFeedUrl = parse // flag
 const readLocal = parseLocal
 const repaired = repairUrl(value) // flag
 const resolved = resolveUrl(value, base) // flag
@@ -42,3 +42,14 @@ const destructured = repair(value)
 const isWeb = isHttpUrl(value)
 const referenced = [repairUrl, resolveUrl]
 const resolvedHost = parseResolvedUrl(resolvedUrl)?.hostname
+export { isHttpUrl } from 'trousse' // flag
+export { repairUrl as repairFeedUrl } from 'trousse' // flag
+export { parseResolvedUrl as parseResolvedFeedUrl, resolveUrl as resolveFeedUrl } from 'trousse' // flag
+export * from 'trousse' // flag
+export { resolveAgainst } // flag
+export { parse as parseTrousseUrl } // flag
+export { parseResolvedUrl as parseResolved } from 'trousse'
+export type { RepairUrlFn } from 'trousse'
+export { parseLocal as parseOwn, readLocal }
+export { isHttpUrl as isWebUrl }
+export const defaultRepairUrlFn: RepairUrlFn = repairUrl
