@@ -2,6 +2,9 @@ import type { BuiltUrl, MatchedUrl, Nullish, RawUrl, ResolvedUrl, RepairedUrl } 
 import { parseResolvedUrl, toBuiltUrl } from 'trousse'
 
 declare const value: string
+declare const label: string
+declare const callback: (url: string) => string
+type Url = RawUrl | ResolvedUrl | BuiltUrl
 const read = value as ResolvedUrl // flag
 const repaired = value as RepairedUrl // flag
 const matched = value as MatchedUrl // flag
@@ -20,12 +23,19 @@ const angled = <ResolvedUrl>value // flag
 const angledArray = <Array<RepairedUrl>>value // flag
 const builtList = value as BuiltUrl[] // flag
 const builtAngled = <BuiltUrl>value // flag
+const nestedOptional = value as Array<ResolvedUrl | undefined> // flag
+const parenthesized = value as (MatchedUrl | undefined)[] // flag
+const nullishList = value as Nullish<Array<BuiltUrl>> // flag
 const rawList = value as Array<RawUrl>
 const rawAngled = <RawUrl>value
 const parameter = value as Parameters<typeof parseResolvedUrl>[0]
 const raw = value as RawUrl
 const text = read as string
 const rawOptional = value as RawUrl | undefined
+const excluded = value as Exclude<Url, ResolvedUrl>
+const builtExcluded = value as Exclude<Url, BuiltUrl>
+const handler = callback as (url: RepairedUrl) => string
+const kind = label as 'ResolvedUrl' | 'RawUrl'
 const parsed = parseResolvedUrl(value)
 const annotated: ResolvedUrl | undefined = parsed
 const marked = toBuiltUrl(value)
