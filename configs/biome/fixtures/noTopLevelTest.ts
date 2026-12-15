@@ -1,3 +1,4 @@
+declare const read: (value: string) => string
 describe('read', () => {
   it('should read', () => {
     expect(read('a')).toBe('a')

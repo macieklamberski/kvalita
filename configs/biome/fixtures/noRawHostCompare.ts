@@ -16,6 +16,7 @@ declare const maybeUrl: URL | undefined
 declare const maybeHosts: Array<string> | undefined
 const isMaybeHost = maybeUrl?.hostname === 'example.com' // flag
 const isMaybeReversed = 'example.com' !== maybeUrl?.host // flag
+// @ts-expect-error The optional chain can be undefined, which the parameter refuses.
 const isMaybeListed = hosts.includes(maybeUrl?.hostname) // flag
 const isHostListed = maybeHosts?.includes(url.hostname) // flag
 const isMaybeLocal = maybeUrl?.host === location.host
@@ -29,10 +30,12 @@ const hostRegex = /(?:^|\.)example\.com$/
 
 const isRegexHost = /^example\.com$/i.test(url.hostname) // flag
 const isNamedRegexHost = hostRegex.test(url.hostname) // flag
+// @ts-expect-error The optional chain can be undefined, which the parameter refuses.
 const isMaybeRegexHost = hostRegex.test(maybeUrl?.hostname) // flag
 const isAnyHost = isAnyOf(url.hostname, hosts) // flag
 const isMaybeAnyHost = isAnyOf(maybeUrl?.hostname, hostRegex) // flag
 const isSetHost = fixedHosts.has(url.hostname) // flag
+// @ts-expect-error The optional chain can be undefined, which the parameter refuses.
 const isMaybeSetHost = fixedHosts.has(maybeUrl?.hostname) // flag
 const isBareRegexHost = hostRegex.test(hostname)
 const isPortRegexHost = hostRegex.test(url.host)
