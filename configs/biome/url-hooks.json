@@ -8,7 +8,8 @@
       "plugins": [
         "./node_modules/kvalita/configs/biome/plugins/noUrlHookBypass.grit",
         "./node_modules/kvalita/configs/biome/plugins/noResolvedUrlCast.grit",
-        "./node_modules/kvalita/configs/biome/plugins/noBuiltUrlFromRead.grit"
+        "./node_modules/kvalita/configs/biome/plugins/noBuiltUrlFromRead.grit",
+        "./node_modules/kvalita/configs/biome/plugins/noComposeUrlHooks.grit"
       ]
     }
   ]
