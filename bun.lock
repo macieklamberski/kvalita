@@ -13,7 +13,7 @@
         "kvalita": "file:.",
         "lefthook": "^2.3.2",
         "semantic-release": "^26.0.2",
-        "trousse": "^4.4.0",
+        "trousse": "^4.6.1",
         "typescript": "^7.0.2",
       },
       "peerDependencies": {
@@ -604,7 +604,7 @@
 
     "traverse": ["traverse@0.6.8", "", {}, "sha512-aXJDbk6SnumuaZSANd21XAo15ucCDE38H4fkqiGsc3MhCK+wOlZvLP9cB/TvpHT0mOyWgC4Z8EwRlzqYSUzdsA=="],
 
-    "trousse": ["trousse@4.4.0", "", { "dependencies": { "entities": "^9.0.0" } }, "sha512-Ndj/Hhj7oMUByvvfGXSVVGZRmr7Ro0344iv9gfPsNJNvIuIZ2+YVwCdmDVcBzIznce61igFLSoea0DOMP4CN9A=="],
+    "trousse": ["trousse@4.6.1", "", { "dependencies": { "entities": "^9.0.0" } }, "sha512-CrzlOCKRM1Sk/E3yidLdjrEbow+cPU71sUKwEBx/E19icT4AdvA6mCQLLbrSWX9kitcZJG3642hxzsMEdpvGSQ=="],
 
     "tunnel": ["tunnel@0.0.6", "", {}, "sha512-1h/Lnq9yajKY2PEbBadPXj3VxsDDu844OnaAo52UVmIzIvwwtBPIuNvkjuzBlTWpfJyUbG3ez0KSBibQkj4ojg=="],
 
