@@ -51,13 +51,17 @@ language js
       register_diagnostic(span=$call, message="Read a url from markup or a query through the package's composed url hooks, not toBuiltUrl: hooks.repairAndResolveUrl(url, baseUrl). A built url comes only from literals and values the package already checked.")
     },
     // A url object's href is a value the package may have built, so a name that does not read as
-    // an element is left for a reader to judge.
+    // an element is left for a reader to judge. An href that only feeds a helper or a template is
+    // a url the package builds on.
     and {
-      $url <: contains JsStaticMemberExpression(member=$link) where {
-        $link <: or {
-          `href`,
-          `src`
-        }
+      $call <: JsCallExpression(arguments=JsCallArguments(args=[$argument])),
+      $argument <: or {
+        JsStaticMemberExpression(member=$property),
+        `normalizeUrl($inner, $...)` where { $inner <: JsStaticMemberExpression(member=$property) }
+      },
+      $property <: or {
+        `href`,
+        `src`
       },
       register_diagnostic(span=$call, message="Check whether this .href or .src is a url read from markup or a url the package built. A url read from markup goes through the package's composed url hooks: hooks.repairAndResolveUrl(url, baseUrl). A url the package built stays with toBuiltUrl and needs no suppression.", severity="info")
     }
