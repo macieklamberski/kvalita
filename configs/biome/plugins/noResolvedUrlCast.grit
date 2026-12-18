@@ -7,7 +7,7 @@ language js
   or {
     and {
       $type <: r"(?s)(?:.*\|\s*)?(?:Nullish<\s*)?(?:ResolvedUrl|RepairedUrl|MatchedUrl)(?:\s*>)?(?:\s*\|.*)?",
-      register_diagnostic(span=$cast, message="Get the url from the package's composed url hooks instead of casting a string to it: hooks.repairAndResolveUrl(url, baseUrl). Only the composition module mints one, with a biome-ignore-all and its reason.")
+      register_diagnostic(span=$cast, message="Get the url from the package's composed url hooks instead of casting a string to it: hooks.repairAndResolveUrl(url, baseUrl). Only the composition module mints one, with a biome-ignore-all lint/plugin/noResolvedUrlCast and its reason.")
     },
     and {
       $type <: r"(?s)(?:.*\|\s*)?(?:Nullish<\s*)?BuiltUrl(?:\s*>)?(?:\s*\|.*)?",
