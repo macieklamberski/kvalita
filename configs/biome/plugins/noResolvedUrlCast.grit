@@ -44,7 +44,7 @@ or {
   or {
     and {
       $type <: r"(?s).*\b(?:ResolvedUrl|RepairedUrl|MatchedUrl)\b.*",
-      register_diagnostic(span=$cast, message="Get the url from the package's composed url hooks instead of casting a string to it: hooks.repairAndResolveUrl(url, baseUrl). Only the composition module mints one, with a biome-ignore-all and its reason.")
+      register_diagnostic(span=$cast, message="Get the url from the package's composed url hooks instead of casting a string to it: hooks.repairAndResolveUrl(url, baseUrl). Only the composition module mints one, with a biome-ignore-all lint/plugin/noResolvedUrlCast and its reason.")
     },
     register_diagnostic(span=$cast, message="Mark a url the package built with toBuiltUrl(url) instead of casting a string to BuiltUrl.")
   }

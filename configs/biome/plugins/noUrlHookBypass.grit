@@ -46,7 +46,7 @@ or {
         }
       }
     },
-    register_diagnostic(span=$call, message="Read the url through the package's composed url hooks, which run the caller's repairUrlFn and resolveUrlFn once: hooks.repairAndResolveUrl(url, baseUrl). Parse a resolved url with parseResolvedUrl(url). Only the composition module calls repairUrl, resolveUrl, parseUrl or isHttpUrl directly, with a biome-ignore-all and its reason.")
+    register_diagnostic(span=$call, message="Read the url through the package's composed url hooks, which run the caller's repairUrlFn and resolveUrlFn once: hooks.repairAndResolveUrl(url, baseUrl). Parse a resolved url with parseResolvedUrl(url). Only the composition module calls repairUrl, resolveUrl, parseUrl or isHttpUrl directly, with a biome-ignore-all lint/plugin/noUrlHookBypass and its reason.")
   },
   // A re-export of the helpers, which a plugin reading one file cannot follow into the module that
   // imports it: from trousse by name or all of it, or a binding the file imported from trousse. A
@@ -88,7 +88,7 @@ or {
     $program <: contains JsImportNamespaceClause(namespace_specifier=JsNamespaceImportSpecifier(local_name=$object)) as $statement where {
       $statement <: r"(?s).*\bfrom\s*['\"]trousse['\"].*"
     },
-    register_diagnostic(span=$call, message="Read the url through the package's composed url hooks, which run the caller's repairUrlFn and resolveUrlFn once: hooks.repairAndResolveUrl(url, baseUrl). Parse a resolved url with parseResolvedUrl(url). Only the composition module calls repairUrl, resolveUrl, parseUrl or isHttpUrl directly, with a biome-ignore-all and its reason.")
+    register_diagnostic(span=$call, message="Read the url through the package's composed url hooks, which run the caller's repairUrlFn and resolveUrlFn once: hooks.repairAndResolveUrl(url, baseUrl). Parse a resolved url with parseResolvedUrl(url). Only the composition module calls repairUrl, resolveUrl, parseUrl or isHttpUrl directly, with a biome-ignore-all lint/plugin/noUrlHookBypass and its reason.")
   },
   // A type argument on the composed repair sets the url type by hand, so a url a hook already
   // answered with passes as one to repair, and tsc no longer reports the second repair.
