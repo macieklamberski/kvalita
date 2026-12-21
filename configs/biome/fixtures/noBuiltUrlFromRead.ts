@@ -1,12 +1,14 @@
-import { getFragmentParam, getQueryParam, getQueryParamValues, toBuiltUrl } from 'trousse'
+import { getFragmentParam, getQueryParam, getQueryParamValues, normalizeUrl, toBuiltUrl } from 'trousse'
 
 declare const element: HTMLElement
 declare const iframe: HTMLIFrameElement
 declare const anchor: HTMLAnchorElement
 declare const url: URL
+declare const page: URL
 declare const entry: { src: string }
 declare const id: string
 declare const hooks: { cleanUrl: (url: string) => string }
+declare const getMainUrl: (url: string) => string
 const attribute = toBuiltUrl(element.getAttribute('data-src')) // flag
 const optional = toBuiltUrl(element?.getAttribute('href')) // flag
 const dataset = toBuiltUrl(element.dataset.url) // flag
@@ -27,6 +29,10 @@ const composed = toBuiltUrl(`https://www.youtube.com/embed/${id}`)
 const fromUrl = toBuiltUrl(url.href) // info
 const fromEntry = toBuiltUrl(entry.src) // info
 const resolved = toBuiltUrl(new URL(id, url).href) // info
+const fromPage = toBuiltUrl(page.href) // info
+const normalized = toBuiltUrl(normalizeUrl(url.href, {})) // info
+const main = toBuiltUrl(getMainUrl(url.href))
+const origin = toBuiltUrl(`${url.origin}/oembed?url=${url.href}`)
 const both = toBuiltUrl(`${anchor.href}#${url.href}`) // flag
 const elementFirst = toBuiltUrl(`${url.href}${anchor.href}`) // flag
 const variable = toBuiltUrl(id)
