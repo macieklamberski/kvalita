@@ -48,3 +48,15 @@ const readEven = (values: Array<number>) => {
 
   return even.length > 0 ? even : undefined
 }
+declare const coerceBoolean: Check
+declare const isPresentText: Check
+const readCoerced = (values: Array<string | undefined>) => {
+  const coerced = values.filter(coerceBoolean)
+
+  return coerced.length > 0 ? coerced : undefined
+}
+const readPresentText = (values: Array<string | undefined>) => {
+  const texts = values.filter(isPresentText)
+
+  return texts.length > 0 ? texts : undefined
+}

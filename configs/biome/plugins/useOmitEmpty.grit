@@ -17,7 +17,7 @@ or {
   JsFunctionBody() as $body where {
     $body <: contains ( `const $kept = $list.filter($keep)` as $check where {
       $keep <: or {
-        r"isPresent|Boolean",
+        r"(?:isPresent|Boolean)",
         `($item) => isPresent($item)`,
         `($item) => $item !== undefined`,
         `($item) => $item != null`
