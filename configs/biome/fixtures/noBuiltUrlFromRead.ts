@@ -30,7 +30,7 @@ const fromUrl = toBuiltUrl(url.href) // info
 const fromEntry = toBuiltUrl(entry.src) // info
 const resolved = toBuiltUrl(new URL(id, url).href) // info
 const fromPage = toBuiltUrl(page.href) // info
-const normalized = toBuiltUrl(normalizeUrl(url.href)) // info
+const normalized = toBuiltUrl(normalizeUrl(url.href, {})) // info
 const main = toBuiltUrl(getMainUrl(url.href))
 const origin = toBuiltUrl(`${url.origin}/oembed?url=${url.href}`)
 const both = toBuiltUrl(`${anchor.href}#${url.href}`) // flag
