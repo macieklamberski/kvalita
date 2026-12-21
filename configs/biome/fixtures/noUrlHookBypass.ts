@@ -4,11 +4,6 @@ import { parseUrl as parse, resolveUrl as resolveAgainst } from 'trousse'
 import * as local from './local'
 import { parseUrl as parseLocal } from './local'
 
-// trousse 4.5.0 adds parseHttpUrl, and the lockfile still resolves 4.4.0.
-declare module 'trousse' {
-  export const parseHttpUrl: (value: string, base?: string) => URL | undefined
-}
-
 declare const value: string
 declare const resolvedUrl: Parameters<typeof parseResolvedUrl>[0]
 declare const base: string
