@@ -1,16 +1,92 @@
 language js
 
+// A name imported from trousse as one of its url helpers, under its own name or another.
+pattern trousseUrlHelper() {
+  $name where {
+    $program <: JsModule(items=$items),
+    $items <: some JsImport() as $statement where {
+      $statement <: r"(?s).*\bfrom\s*['\"]trousse['\"].*",
+      $statement <: contains or {
+        JsShorthandNamedImportSpecifier(local_name=$name) where {
+          $name <: or {
+            `repairUrl`,
+            `resolveUrl`,
+            `parseUrl`,
+            `isHttpUrl`
+          }
+        },
+        JsNamedImportSpecifier(name=$imported, local_name=$name) where {
+          $imported <: r"(?:repairUrl|resolveUrl|parseUrl|isHttpUrl)"
+        }
+      }
+    }
+  }
+}
+
 // A url from input reaches a parse, a compare or the output only through the composed url hooks,
 // which run the caller's repairUrlFn and resolveUrlFn and drop anything but an http(s) url. A
 // direct call skips the caller's hooks, and a second repair decodes the url again.
 or {
+  // The helpers imported from trousse, or a top-level const the file binds or re-exports them as. A
+  // function of the package's own with the same name, such as a composed hook, passes.
   JsCallExpression(callee=$callee) as $call where {
     $callee <: JsIdentifierExpression(),
-    $callee <: or {
+    or {
+      $callee <: trousseUrlHelper(),
+      and {
+        $program <: JsModule(items=$items),
+        $items <: some or {
+          JsVariableStatement(declaration=JsVariableDeclaration(declarators=$declarators)),
+          JsExport(export_clause=JsVariableDeclarationClause(declaration=JsVariableDeclaration(declarators=$declarators)))
+        } where {
+          $declarators <: some JsVariableDeclarator(id=$callee, initializer=JsInitializerClause(expression=$alias)) where {
+            $alias <: JsIdentifierExpression(),
+            $alias <: trousseUrlHelper()
+          }
+        }
+      }
+    },
+    register_diagnostic(span=$call, message="Read the url through the package's composed url hooks, which run the caller's repairUrlFn and resolveUrlFn once: hooks.repairAndResolveUrl(url, baseUrl). Parse a resolved url with parseResolvedUrl(url). Only the composition module calls repairUrl, resolveUrl, parseUrl or isHttpUrl directly, with a biome-ignore-all and its reason.")
+  },
+  // A re-export of the helpers, which a plugin reading one file cannot follow into the module that
+  // imports it: from trousse by name or all of it, or a binding the file imported from trousse. A
+  // const typed as a url hook is the hook's default, which the composed hooks run.
+  or {
+    JsExportNamedFromClause(source=$source, specifiers=$specifiers) where {
+      $source <: r"['\"]trousse['\"]",
+      $specifiers <: some JsExportNamedFromSpecifier() as $specifier where {
+        $specifier <: r"(?:repairUrl|resolveUrl|parseUrl|isHttpUrl)(?:\s+as\s+\w+)?"
+      }
+    },
+    JsExportFromClause(source=$source) where { $source <: r"['\"]trousse['\"]" },
+    JsExportNamedClause(specifiers=$specifiers) where {
+      $specifiers <: some or {
+        JsExportNamedSpecifier(local_name=$local),
+        JsExportNamedShorthandSpecifier(name=$local)
+      } where { $local <: trousseUrlHelper() }
+    },
+    JsVariableDeclarationClause(declaration=JsVariableDeclaration(declarators=$declarators)) where {
+      $declarators <: some JsVariableDeclarator(initializer=JsInitializerClause(expression=$alias)) as $declarator where {
+        $declarator <: not r"(?s)\w+\s*:\s*(?:RepairUrlFn|ResolveUrlFn|MatchUrlFn|CleanUrlFn)\b.*",
+        $alias <: JsIdentifierExpression(),
+        $alias <: trousseUrlHelper()
+      }
+    }
+  } as $export where {
+    $export <: not r"(?s)type\b.*",
+    $export <: within JsExport(),
+    register_diagnostic(span=$export, message="Export the package's composed url hooks, not trousse's repairUrl, resolveUrl, parseUrl or isHttpUrl: a module that imports the re-export calls it past the caller's repairUrlFn and resolveUrlFn.")
+  },
+  JsCallExpression(callee=JsStaticMemberExpression(object=$object, member=$member)) as $call where {
+    $object <: JsIdentifierExpression(),
+    $member <: or {
       `repairUrl`,
       `resolveUrl`,
       `parseUrl`,
       `isHttpUrl`
+    },
+    $program <: contains JsImportNamespaceClause(namespace_specifier=JsNamespaceImportSpecifier(local_name=$object)) as $statement where {
+      $statement <: r"(?s).*\bfrom\s*['\"]trousse['\"].*"
     },
     register_diagnostic(span=$call, message="Read the url through the package's composed url hooks, which run the caller's repairUrlFn and resolveUrlFn once: hooks.repairAndResolveUrl(url, baseUrl). Parse a resolved url with parseResolvedUrl(url). Only the composition module calls repairUrl, resolveUrl, parseUrl or isHttpUrl directly, with a biome-ignore-all and its reason.")
   },
