@@ -6,12 +6,10 @@
     "moduleResolution": "bundler",
     "skipLibCheck": true,
     "noEmit": true,
-    "types": ["bun"]
+    "types": ["bun", "bun-types/test-globals"],
+    "jsx": "react-jsx",
+    "moduleDetection": "force",
+    "allowImportingTsExtensions": true
   },
-  "include": [
-    "configs/biome/plugins.test.ts",
-    "configs/biome/fixtures/noBuiltUrlFromRead.ts",
-    "configs/biome/fixtures/noResolvedUrlCast.ts",
-    "configs/biome/fixtures/noUrlHookBypass.ts"
-  ]
+  "include": ["configs/biome/plugins.test.ts", "configs/biome/fixtures"]
 }

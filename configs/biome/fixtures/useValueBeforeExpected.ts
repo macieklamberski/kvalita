@@ -1,3 +1,4 @@
+declare const read: (value: string) => string
 it('should read', () => {
   const value = 'a'
   const expected = 'a'

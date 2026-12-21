@@ -31,6 +31,7 @@ const fixed = fixMalformedProtocol(query) // flag
 const added = addMissingProtocol(query) // flag
 const read = getQueryParam(url, 'v')
 declare const maybePage: number | undefined
+// @ts-expect-error The optional chain can be undefined, which the parameter refuses.
 const maybeCounted = composeQuery({ page: maybePage?.toString() }) // flag
 declare const maybeUrl: URL | undefined
 declare const getQueryParams: typeof getQueryParamValues
@@ -50,6 +51,6 @@ const readComputed = (scene: string) => {
   const params = new URLSearchParams(scene.replaceAll(';', '&'))
   return getQueryParam(params, 'sc')
 }
-const named = getQueryParams(maybeUrl?.search ?? '', ['v']) // flag
+const named = getQueryParams(maybeUrl?.search ?? '', 'v') // flag
 const searched = getQueryParam(url.search, 'v') // flag
 const hashed = getQueryParam(url.hash, 'v')

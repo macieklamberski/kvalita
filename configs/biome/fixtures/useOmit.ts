@@ -12,6 +12,7 @@ const readValues = () => {
 }
 const readExtended = () => {
   const extended = { ...found.params, page: '1' }
+  // @ts-expect-error A spread with a named key drops the record's index signature.
   delete extended.tail
   return extended
 }
