@@ -1,6 +1,6 @@
 import { getFragmentParam, getQueryParam, getQueryParamValues, normalizeUrl, toBuiltUrl } from 'trousse'
 
-declare const element: Element
+declare const element: HTMLElement
 declare const iframe: HTMLIFrameElement
 declare const anchor: HTMLAnchorElement
 declare const url: URL

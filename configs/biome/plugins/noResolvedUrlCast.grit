@@ -1,17 +1,51 @@
 language js
 
+// The type a cast mints a brand with: the brand itself, a union member, an array element, the
+// argument of Nullish, Array, ReadonlyArray, Set, ReadonlySet or Promise, or a Map or Record value.
+// A brand in another generic, such as Exclude<Url, ResolvedUrl>, or a parameter mints nothing.
+pattern mintsBrand() {
+  or {
+    TsReferenceType() as $reference where {
+      $reference <: r"(?:ResolvedUrl|RepairedUrl|MatchedUrl|BuiltUrl)"
+    },
+    TsUnionType(types=$types) where { $types <: some mintsBrand() },
+    TsArrayType(element_type=$element) where { $element <: mintsBrand() },
+    TsParenthesizedType(ty=$inner) where { $inner <: mintsBrand() },
+    TsReferenceType(name=$wrapper, type_arguments=TsTypeArguments(ts_type_argument_list=$arguments)) where {
+      $wrapper <: or {
+        `Nullish`,
+        `Array`,
+        `ReadonlyArray`,
+        `Set`,
+        `ReadonlySet`,
+        `Promise`
+      },
+      $arguments <: some mintsBrand()
+    },
+    TsReferenceType(name=$wrapper, type_arguments=TsTypeArguments(ts_type_argument_list=$pair)) where {
+      $wrapper <: or {
+        `Map`,
+        `Record`
+      },
+      $pair <: [$_, $value],
+      $value <: mintsBrand()
+    }
+  }
+}
+
 // Only the composed url hooks return a ResolvedUrl, a RepairedUrl or a MatchedUrl, so a cast mints one
 // from a string no hook was handed, and the type no longer proves the url came through them. A
 // BuiltUrl comes only from toBuiltUrl, whose argument noBuiltUrlFromRead checks.
-`$value as $type` as $cast where {
+or {
+  `$value as $type`,
+  TsTypeAssertionExpression(ty=$type)
+} as $cast where {
+  $type <: mintsBrand(),
   or {
     and {
-      $type <: r"(?s)(?:.*\|\s*)?(?:Nullish<\s*)?(?:ResolvedUrl|RepairedUrl|MatchedUrl)(?:\s*>)?(?:\s*\|.*)?",
+      $type <: r"(?s).*\b(?:ResolvedUrl|RepairedUrl|MatchedUrl)\b.*",
       register_diagnostic(span=$cast, message="Get the url from the package's composed url hooks instead of casting a string to it: hooks.repairAndResolveUrl(url, baseUrl). Only the composition module mints one, with a biome-ignore-all and its reason.")
     },
-    and {
-      $type <: r"(?s)(?:.*\|\s*)?(?:Nullish<\s*)?BuiltUrl(?:\s*>)?(?:\s*\|.*)?",
-      register_diagnostic(span=$cast, message="Mark a url the package built with toBuiltUrl(url) instead of casting a string to BuiltUrl.")
-    }
+    register_diagnostic(span=$cast, message="Mark a url the package built with toBuiltUrl(url) instead of casting a string to BuiltUrl.")
   }
 }
