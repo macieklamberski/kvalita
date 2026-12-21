@@ -11,6 +11,5 @@
     "moduleDetection": "force",
     "allowImportingTsExtensions": true
   },
-  "include": ["configs/biome/plugins.test.ts", "configs/biome/fixtures"],
-  "exclude": ["configs/biome/fixtures/noResolvedUrlCast.ts"]
+  "include": ["configs/biome/plugins.test.ts", "configs/biome/fixtures"]
 }
