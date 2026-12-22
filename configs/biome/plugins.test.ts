@@ -66,7 +66,17 @@ const readFixturePath = (plugin: string): string => {
   return existsSync(join(root, tsxPath)) ? tsxPath : `configs/biome/fixtures/${plugin}.ts`
 }
 
-const runPlugin = (plugin: string, flags: Array<string>): string => {
+// A url hooks plugin keeps a second fixture at src/urlHooks.ts, the one file that composes the
+// hooks, which the plugin reads by its path.
+const readModulePath = (plugin: string): string => {
+  return `configs/biome/fixtures/${plugin}/src/urlHooks.ts`
+}
+
+const runPlugin = (
+  plugin: string,
+  flags: Array<string>,
+  path = readFixturePath(plugin),
+): string => {
   const prefix = join(tmpdir(), 'kvalita-plugin-')
   const configDir = mkdtempSync(prefix)
   const config = {
@@ -84,7 +94,7 @@ const runPlugin = (plugin: string, flags: Array<string>): string => {
     '--only=plugin',
     '--max-diagnostics=none',
     ...flags,
-    readFixturePath(plugin),
+    path,
   ]
   const result = Bun.spawnSync(command, { cwd: root, stdout: 'pipe', stderr: 'pipe' })
 
@@ -92,8 +102,8 @@ const runPlugin = (plugin: string, flags: Array<string>): string => {
 }
 
 // A reported line reads as its number and severity, so a line reported at two severities fails.
-const lintFixture = (plugin: string): Array<string> => {
-  const printed = runPlugin(plugin, ['--reporter=json'])
+const lintFixture = (plugin: string, path = readFixturePath(plugin)): Array<string> => {
+  const printed = runPlugin(plugin, ['--reporter=json'], path)
   const json = printed.split('\n').find((line) => line.startsWith('{'))
 
   if (!json) {
@@ -113,8 +123,8 @@ const severities: Record<string, string> = {
   info: 'info',
 }
 
-const readFlaggedLines = (plugin: string): Array<string> => {
-  const source = readFileSync(join(root, readFixturePath(plugin)), 'utf8')
+const readFlaggedLines = (plugin: string, path = readFixturePath(plugin)): Array<string> => {
+  const source = readFileSync(join(root, path), 'utf8')
   const flagged: Array<string> = []
 
   for (const [index, line] of source.split('\n').entries()) {
@@ -160,5 +170,15 @@ describe.each(plugins)('%s', (plugin) => {
   // which Biome prints only with --verbose and counts as an info in every project.
   it('should log nothing on its fixture', () => {
     expect(runPlugin(plugin, ['--verbose'])).not.toContain(' logged: ')
+  })
+})
+
+const modulePlugins = plugins.filter((plugin) => existsSync(join(root, readModulePath(plugin))))
+
+describe.each(modulePlugins)('%s in src/urlHooks.ts', (plugin) => {
+  it('should flag only the marked module lines', () => {
+    const path = readModulePath(plugin)
+
+    expect(lintFixture(plugin, path)).toEqual(readFlaggedLines(plugin, path))
   })
 })

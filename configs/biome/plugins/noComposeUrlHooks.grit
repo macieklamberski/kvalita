@@ -1,8 +1,9 @@
 language js
 
-// A package composes its url hooks once, in its composition module, from the caller's options. A
+// A package composes its url hooks once, in src/urlHooks.ts, from the caller's options. A
 // composition anywhere else runs trousse's defaults, so the caller's repairUrlFn, resolveUrlFn and
 // matchUrlFn never see the urls it reads.
 JsCallExpression(callee=`composeUrlHooks`) as $call where {
-  register_diagnostic(span=$call, message="Read the url through the hooks the package's composition module composed from the caller's options, not a composition of its own, which runs trousse's defaults. Only the composition module calls composeUrlHooks, with a biome-ignore and its reason.")
+  $filename <: not r"(?:.*/)?src/urlHooks\.ts",
+  register_diagnostic(span=$call, message="Read the url through the hooks src/urlHooks.ts composes from the caller's options, not a composition of its own, which runs trousse's defaults. Only src/urlHooks.ts calls composeUrlHooks.")
 }

@@ -33,9 +33,10 @@ pattern mintsBrand() {
   }
 }
 
-// Only the composed url hooks return a ResolvedUrl, a RepairedUrl or a MatchedUrl, so a cast mints one
-// from a string no hook was handed, and the type no longer proves the url came through them. A
-// BuiltUrl comes only from toBuiltUrl, whose argument noBuiltUrlFromRead checks.
+// Only the composed url hooks in src/urlHooks.ts return a ResolvedUrl, a RepairedUrl or a
+// MatchedUrl, so a cast elsewhere mints one from a string no hook was handed, and the type no longer
+// proves the url came through them. A BuiltUrl comes only from toBuiltUrl, whose argument
+// noBuiltUrlFromRead checks.
 or {
   `$value as $type`,
   TsTypeAssertionExpression(ty=$type)
@@ -44,7 +45,10 @@ or {
   or {
     and {
       $type <: r"(?s).*\b(?:ResolvedUrl|RepairedUrl|MatchedUrl)\b.*",
-      register_diagnostic(span=$cast, message="Get the url from the package's composed url hooks instead of casting a string to it: hooks.repairAndResolveUrl(url, baseUrl). Only the composition module mints one, with a biome-ignore-all lint/plugin/noResolvedUrlCast and its reason.")
+      or {
+        $filename <: r"(?:.*/)?src/urlHooks\.ts",
+        register_diagnostic(span=$cast, message="Get the url from the package's composed url hooks instead of casting a string to it: hooks.repairAndResolveUrl(url, baseUrl). Only src/urlHooks.ts mints one.")
+      }
     },
     register_diagnostic(span=$cast, message="Mark a url the package built with toBuiltUrl(url) instead of casting a string to BuiltUrl.")
   }

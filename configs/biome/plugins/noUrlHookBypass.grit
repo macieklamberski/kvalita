@@ -28,10 +28,12 @@ pattern trousseUrlHelper() {
 // which run the caller's repairUrlFn and resolveUrlFn and drop anything but an http(s) url. A
 // direct call skips the caller's hooks, and a second repair decodes the url again.
 or {
-  // The helpers imported from trousse, or a top-level const the file binds or re-exports them as. A
-  // function of the package's own with the same name, such as a composed hook, passes.
+  // The helpers imported from trousse, or a top-level const the file binds or re-exports them as,
+  // called anywhere but src/urlHooks.ts, which composes the hooks from them. A function of the
+  // package's own with the same name, such as a composed hook, passes.
   JsCallExpression(callee=$callee) as $call where {
     $callee <: JsIdentifierExpression(),
+    $filename <: not r"(?:.*/)?src/urlHooks\.ts",
     or {
       $callee <: trousseUrlHelper(),
       and {
@@ -47,7 +49,7 @@ or {
         }
       }
     },
-    register_diagnostic(span=$call, message="Read the url through the package's composed url hooks, which run the caller's repairUrlFn and resolveUrlFn once: hooks.repairAndResolveUrl(url, baseUrl). Parse a resolved url with parseResolvedUrl(url). Only the composition module calls repairUrl, resolveUrl, parseUrl, parseHttpUrl or isHttpUrl directly, with a biome-ignore-all lint/plugin/noUrlHookBypass and its reason.")
+    register_diagnostic(span=$call, message="Read the url through the package's composed url hooks, which run the caller's repairUrlFn and resolveUrlFn once: hooks.repairAndResolveUrl(url, baseUrl). Parse a resolved url with parseResolvedUrl(url). Only src/urlHooks.ts calls repairUrl, resolveUrl, parseUrl, parseHttpUrl or isHttpUrl directly. A url read as the server sent it, such as a response or Location url, keeps a biome-ignore lint/plugin/noUrlHookBypass above that line with its reason, never a biome-ignore-all.")
   },
   // A re-export of the helpers, which a plugin reading one file cannot follow into the module that
   // imports it: from trousse by name or all of it, or a binding the file imported from trousse. A
@@ -80,6 +82,7 @@ or {
   },
   JsCallExpression(callee=JsStaticMemberExpression(object=$object, member=$member)) as $call where {
     $object <: JsIdentifierExpression(),
+    $filename <: not r"(?:.*/)?src/urlHooks\.ts",
     $member <: or {
       `repairUrl`,
       `resolveUrl`,
@@ -90,7 +93,7 @@ or {
     $program <: contains JsImportNamespaceClause(namespace_specifier=JsNamespaceImportSpecifier(local_name=$object)) as $statement where {
       $statement <: r"(?s).*\bfrom\s*['\"]trousse['\"].*"
     },
-    register_diagnostic(span=$call, message="Read the url through the package's composed url hooks, which run the caller's repairUrlFn and resolveUrlFn once: hooks.repairAndResolveUrl(url, baseUrl). Parse a resolved url with parseResolvedUrl(url). Only the composition module calls repairUrl, resolveUrl, parseUrl, parseHttpUrl or isHttpUrl directly, with a biome-ignore-all lint/plugin/noUrlHookBypass and its reason.")
+    register_diagnostic(span=$call, message="Read the url through the package's composed url hooks, which run the caller's repairUrlFn and resolveUrlFn once: hooks.repairAndResolveUrl(url, baseUrl). Parse a resolved url with parseResolvedUrl(url). Only src/urlHooks.ts calls repairUrl, resolveUrl, parseUrl, parseHttpUrl or isHttpUrl directly. A url read as the server sent it, such as a response or Location url, keeps a biome-ignore lint/plugin/noUrlHookBypass above that line with its reason, never a biome-ignore-all.")
   },
   // A type argument on the composed repair sets the url type by hand, so a url a hook already
   // answered with passes as one to repair, and tsc no longer reports the second repair.
