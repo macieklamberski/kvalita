@@ -37,6 +37,9 @@ afterEach(() => {
 afterEach(() => {
   mock.restore() // The spy outlives the test without this.
 })
+afterEach(() => {
+  mock.restore() /* The spy outlives the test without this. */
+})
 beforeEach(() => {
   reset({
     path: '/feed',
@@ -77,6 +80,9 @@ const readItem = mock(() => {
 })
 const readSeries = mock((from: string, to: string, series: Record<string, Array<number>>) => {
   return Promise.resolve(series[`${from}-${to}`] ?? [])
+})
+const readCanonicalLink = mock((html: string, pageUrl: string): string | undefined => {
+  return new URL(html, pageUrl).href
 })
 const readLater = () => {
   return reset()

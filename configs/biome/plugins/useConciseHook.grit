@@ -4,17 +4,28 @@ language js
 pattern oneLineBody($statement) {
   JsFunctionBody(statements=[$statement]) as $body where {
     $body <: r"\{\s*[^\n]+\s*\}",
-    not $body <: r"(?s).*\s//.*"
+    not $body <: r"(?s).*\s/[/*].*"
   }
 }
 
-// The block and its indent add about ten characters, so a longer call passes the 100 column width
-// on one line too.
-pattern shortCall() { r"(?s).{1,110}" }
+// The short form drops six characters of block, and seven more of `return `, which every mock has.
+// These lengths keep it within the 100 columns, with what precedes a mock on its line counted in.
+pattern shortHook() { r"(?s).{1,106}" }
+
+pattern shortMock($mock) {
+  $mock where {
+    $mock <: r"(?s).{1,113}",
+    not $mock <: within or {
+      JsVariableDeclarator(initializer=JsInitializerClause(expression=$mock)),
+      JsAssignmentExpression(right=$mock),
+      JsPropertyObjectMember(value=$mock)
+    } as $owner where { not $owner <: r"(?s).{1,107}" }
+  }
+}
 
 or {
   JsCallExpression(callee=$hook, arguments=JsCallArguments(args=$args)) as $call where {
-    $call <: shortCall(),
+    $call <: shortHook(),
     $hook <: r"(?:before|after)(?:Each|All)",
     $args <: some JsArrowFunctionExpression(body=oneLineBody(statement=or {
       JsExpressionStatement(expression=or {
@@ -27,7 +38,7 @@ or {
   },
   // A call that is not returned stays: the short form would make its result the mock's own.
   JsCallExpression(callee=$mock, arguments=JsCallArguments(args=$args)) as $call where {
-    $call <: shortCall(),
+    $call <: shortMock(mock=$call),
     $mock <: r"(?s)(?:mock|mock\.module|.*\.mockImplementation(?:Once)?)",
     $args <: some JsArrowFunctionExpression(body=oneLineBody(statement=JsReturnStatement(argument=$value))),
     $value <: r"(?s).+",
