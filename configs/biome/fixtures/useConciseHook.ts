@@ -84,6 +84,9 @@ const readSeries = mock((from: string, to: string, series: Record<string, Array<
 const readCanonicalLink = mock((html: string, pageUrl: string): string | undefined => {
   return new URL(html, pageUrl).href
 })
+globalThis.fetch = mock(() => {
+  return Promise.resolve(new Response('<rss></rss>', { status: 200 }))
+}) as unknown as typeof fetch
 const readLater = () => {
   return reset()
 }
