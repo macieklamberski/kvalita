@@ -1,0 +1,36 @@
+language js
+
+// A one-line body only: a comment or a statement over several lines needs the block.
+pattern oneLineBody($statement) {
+  JsFunctionBody(statements=[$statement]) as $body where {
+    $body <: r"\{\s*[^\n]+\s*\}",
+    not $body <: r"(?s).*\s//.*"
+  }
+}
+
+// The block and its indent add about ten characters, so a longer call passes the 100 column width
+// on one line too.
+pattern shortCall() { r"(?s).{1,110}" }
+
+or {
+  JsCallExpression(callee=$hook, arguments=JsCallArguments(args=$args)) as $call where {
+    $call <: shortCall(),
+    $hook <: r"(?:before|after)(?:Each|All)",
+    $args <: some JsArrowFunctionExpression(body=oneLineBody(statement=or {
+      JsExpressionStatement(expression=or {
+        JsCallExpression(),
+        JsAwaitExpression()
+      }),
+      JsReturnStatement(argument=$value) where { $value <: r"(?s).+" }
+    })),
+    register_diagnostic(span=$call, message="Write the hook on one line: `afterEach(() => mock.restore())`.")
+  },
+  // A call that is not returned stays: the short form would make its result the mock's own.
+  JsCallExpression(callee=$mock, arguments=JsCallArguments(args=$args)) as $call where {
+    $call <: shortCall(),
+    $mock <: r"(?s)(?:mock|mock\.module|.*\.mockImplementation(?:Once)?)",
+    $args <: some JsArrowFunctionExpression(body=oneLineBody(statement=JsReturnStatement(argument=$value))),
+    $value <: r"(?s).+",
+    register_diagnostic(span=$call, message="Write the mock's callback on one line, without a block and `return`: `mock(() => value)`.")
+  }
+}

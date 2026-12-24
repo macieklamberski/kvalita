@@ -73,7 +73,8 @@
         "./node_modules/kvalita/configs/biome/plugins/noTestFileImport.grit",
         "./node_modules/kvalita/configs/biome/plugins/noTestLoop.grit",
         "./node_modules/kvalita/configs/biome/plugins/useThrowingRejects.grit",
-        "./node_modules/kvalita/configs/biome/plugins/useCategoryLabel.grit"
+        "./node_modules/kvalita/configs/biome/plugins/useCategoryLabel.grit",
+        "./node_modules/kvalita/configs/biome/plugins/useConciseHook.grit"
       ],
       "linter": {
         "rules": {
