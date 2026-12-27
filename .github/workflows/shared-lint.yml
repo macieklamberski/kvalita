@@ -66,21 +66,9 @@ jobs:
         if: hashFiles('node_modules/kvalita/configs/deprecations/deprecations.mjs') != ''
         run: bun node_modules/kvalita/configs/deprecations/deprecations.mjs
 
-      # Dependabot writes a lower-case subject after the prefix and offers no option to
-      # change it (dependabot/dependabot-core#11705), which the sentence-case rule rejects.
-      # Only this step skips, so Biome and TypeScript still cover the lockfile it changed.
-      - name: Validate PR commits
-        if: github.event_name == 'pull_request' && github.actor != 'dependabot[bot]' && hashFiles('commitlint.json') != ''
-        run: |
-          bunx commitlint \
-            --from ${{ github.event.pull_request.base.sha }} \
-            --to ${{ github.event.pull_request.head.sha }} \
-            --config ./commitlint.json \
-            --verbose
-
-      # The squash commit subject is the title plus the " (#N)" GitHub appends, so the check lints
-      # that subject and the suffix counts toward header-max-length. The title arrives through env
-      # because it is text anyone opening a pull request writes.
+      # Lints the squash commit subject, which is the title plus the " (#N)" GitHub appends. The title
+      # comes through env, since anyone can write it. Dependabot's titles start lower-case and skip it.
+      # See: https://github.com/dependabot/dependabot-core/issues/11705.
       - name: Validate PR title
         if: github.event_name == 'pull_request' && github.actor != 'dependabot[bot]' && hashFiles('commitlint.json') != ''
         env:
