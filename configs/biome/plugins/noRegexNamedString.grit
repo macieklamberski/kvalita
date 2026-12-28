@@ -1,0 +1,13 @@
+language js
+
+or {
+  `const $name = $value`,
+  `const $name: $_ = $value`
+} where {
+  $name <: r".*Regex$",
+  $value <: or {
+    JsStringLiteralExpression(),
+    JsTemplateExpression()
+  },
+  register_diagnostic(span=$name, message="A string is no regex: end its name with `Pattern`, not `Regex`.")
+}
